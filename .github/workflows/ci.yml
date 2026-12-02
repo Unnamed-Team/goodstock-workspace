@@ -17,6 +17,8 @@ jobs:
         with:
           python-version: "3.12"
       - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/package.json
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -27,6 +29,7 @@ jobs:
       - run: uv --directory core run python ../scripts/sync_contracts.py
       - run: uv --directory core run ruff check src tests
       - run: uv --directory core run mypy --strict src
+      - run: uv --directory core run ty check src
       - run: uv --directory core run pytest
       - run: pnpm --dir web exec tsc --noEmit
       - run: pnpm --dir web build
