@@ -1,0 +1,1786 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "GoodStock API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "summary": "Get Health",
+        "operationId": "get_health_api_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products": {
+      "get": {
+        "summary": "Get Products",
+        "operationId": "get_products_api_products_get",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "sim_lider",
+                "live_camera"
+              ],
+              "type": "string",
+              "default": "sim_lider",
+              "title": "Scenario Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProductSpec"
+                  },
+                  "title": "Response Get Products Api Products Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inventory": {
+      "get": {
+        "summary": "Get Inventory",
+        "operationId": "get_inventory_api_inventory_get",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "sim_lider",
+                "live_camera"
+              ],
+              "type": "string",
+              "default": "sim_lider",
+              "title": "Scenario Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SkuInventoryState"
+                  },
+                  "title": "Response Get Inventory Api Inventory Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tasks": {
+      "get": {
+        "summary": "Get Tasks",
+        "operationId": "get_tasks_api_tasks_get",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "sim_lider",
+                "live_camera"
+              ],
+              "type": "string",
+              "default": "sim_lider",
+              "title": "Scenario Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RestockTask"
+                  },
+                  "title": "Response Get Tasks Api Tasks Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alerts": {
+      "get": {
+        "summary": "Get Alerts",
+        "operationId": "get_alerts_api_alerts_get",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "sim_lider",
+                "live_camera"
+              ],
+              "type": "string",
+              "default": "sim_lider",
+              "title": "Scenario Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReconciliationAlert"
+                  },
+                  "title": "Response Get Alerts Api Alerts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/metrics": {
+      "get": {
+        "summary": "Get Metrics",
+        "operationId": "get_metrics_api_metrics_get",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "sim_lider",
+                "live_camera"
+              ],
+              "type": "string",
+              "default": "sim_lider",
+              "title": "Scenario Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ABMetrics"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scene/anchors": {
+      "get": {
+        "summary": "Get Scene Anchors",
+        "operationId": "get_scene_anchors_api_scene_anchors_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreAnchorsContract"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/events": {
+      "post": {
+        "summary": "Ingest Event",
+        "operationId": "ingest_event_api_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StoreEventPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventIngestResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/checkout": {
+      "post": {
+        "summary": "Checkout Order",
+        "operationId": "checkout_order_api_orders_checkout_post",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/orders/substitute": {
+      "post": {
+        "summary": "Accept Substitute",
+        "operationId": "accept_substitute_api_orders_substitute_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptSubstituteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AcceptSubstituteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alerts/{alert_id}/review": {
+      "post": {
+        "summary": "Review Alert",
+        "operationId": "review_alert_api_alerts__alert_id__review_post",
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Alert Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlertReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReconciliationAlert"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tasks/{sku_id}/restock": {
+      "post": {
+        "summary": "Complete Restock",
+        "operationId": "complete_restock_api_tasks__sku_id__restock_post",
+        "parameters": [
+          {
+            "name": "sku_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Sku Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestockCompleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventIngestResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scenarios/{scenario_id}/reset": {
+      "post": {
+        "summary": "Reset Scenario",
+        "operationId": "reset_scenario_api_scenarios__scenario_id__reset_post",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "sim_lider",
+                "live_camera"
+              ],
+              "type": "string",
+              "title": "Scenario Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScenarioResetResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/scenarios/{scenario_id}/simulate-rush": {
+      "post": {
+        "summary": "Simulate Rush",
+        "operationId": "simulate_rush_api_scenarios__scenario_id__simulate_rush_post",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "sim_lider",
+                "live_camera"
+              ],
+              "type": "string",
+              "title": "Scenario Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RushSimulationResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ABMetrics": {
+        "properties": {
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId"
+          },
+          "erp_blind_stockouts": {
+            "type": "integer",
+            "title": "Erp Blind Stockouts"
+          },
+          "erp_lost_revenue_clp": {
+            "type": "integer",
+            "title": "Erp Lost Revenue Clp"
+          },
+          "goodstock_rescued_sales": {
+            "type": "integer",
+            "title": "Goodstock Rescued Sales"
+          },
+          "goodstock_rescued_revenue_clp": {
+            "type": "integer",
+            "title": "Goodstock Rescued Revenue Clp"
+          },
+          "prevented_online_oversells": {
+            "type": "integer",
+            "title": "Prevented Online Oversells"
+          },
+          "completed_restocks": {
+            "type": "integer",
+            "title": "Completed Restocks"
+          },
+          "engine_latency_ms": {
+            "type": "number",
+            "title": "Engine Latency Ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scenario_id",
+          "erp_blind_stockouts",
+          "erp_lost_revenue_clp",
+          "goodstock_rescued_sales",
+          "goodstock_rescued_revenue_clp",
+          "prevented_online_oversells",
+          "completed_restocks",
+          "engine_latency_ms"
+        ],
+        "title": "ABMetrics"
+      },
+      "AcceptSubstituteRequest": {
+        "properties": {
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId"
+          },
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "original_sku_id": {
+            "type": "string",
+            "title": "Original Sku Id"
+          },
+          "substitute_sku_id": {
+            "type": "string",
+            "title": "Substitute Sku Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Quantity"
+          },
+          "discounted_price_clp": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Discounted Price Clp"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scenario_id",
+          "order_id",
+          "original_sku_id",
+          "substitute_sku_id",
+          "quantity",
+          "discounted_price_clp"
+        ],
+        "title": "AcceptSubstituteRequest"
+      },
+      "AcceptSubstituteResponse": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId"
+          },
+          "substitute_sku_id": {
+            "type": "string",
+            "title": "Substitute Sku Id"
+          },
+          "reserved_qty": {
+            "type": "integer",
+            "title": "Reserved Qty"
+          },
+          "saved_revenue_clp": {
+            "type": "integer",
+            "title": "Saved Revenue Clp"
+          },
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "order_id",
+          "scenario_id",
+          "substitute_sku_id",
+          "reserved_qty",
+          "saved_revenue_clp",
+          "seq"
+        ],
+        "title": "AcceptSubstituteResponse"
+      },
+      "AlertKind": {
+        "type": "string",
+        "enum": [
+          "UNRECONCILED_REMOVAL_WINDOW",
+          "LOW_CONFIDENCE_VISION",
+          "PHANTOM_STOCK_DETECTED"
+        ]
+      },
+      "AlertReviewRequest": {
+        "properties": {
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId"
+          },
+          "action": {
+            "$ref": "#/components/schemas/HumanResolutionAction"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scenario_id",
+          "action"
+        ],
+        "title": "AlertReviewRequest"
+      },
+      "AlertStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING_REVIEW",
+          "APPROVED_ADJUSTMENT",
+          "RETURNED_TO_SHELF",
+          "DISMISSED"
+        ]
+      },
+      "BackroomOrigin": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "title": "Y"
+          },
+          "z": {
+            "type": "number",
+            "title": "Z"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "z",
+          "label"
+        ],
+        "title": "BackroomOrigin"
+      },
+      "BayAnchor": {
+        "properties": {
+          "bay_id": {
+            "type": "string",
+            "title": "Bay Id"
+          },
+          "aisle": {
+            "type": "string",
+            "title": "Aisle"
+          },
+          "camera_id": {
+            "type": "string",
+            "title": "Camera Id"
+          },
+          "sku_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sku Ids"
+          },
+          "bounds_min": {
+            "$ref": "#/components/schemas/Vec3"
+          },
+          "bounds_max": {
+            "$ref": "#/components/schemas/Vec3"
+          },
+          "camera_focus": {
+            "$ref": "#/components/schemas/Vec3"
+          },
+          "route_waypoints": {
+            "items": {
+              "$ref": "#/components/schemas/Vec3"
+            },
+            "type": "array",
+            "title": "Route Waypoints"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "bay_id",
+          "aisle",
+          "camera_id",
+          "sku_ids",
+          "bounds_min",
+          "bounds_max",
+          "camera_focus",
+          "route_waypoints"
+        ],
+        "title": "BayAnchor"
+      },
+      "CameraAnchor": {
+        "properties": {
+          "camera_id": {
+            "type": "string",
+            "title": "Camera Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "position": {
+            "$ref": "#/components/schemas/Vec3"
+          },
+          "look_at": {
+            "$ref": "#/components/schemas/Vec3"
+          },
+          "reference_frame_url": {
+            "type": "string",
+            "title": "Reference Frame Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "camera_id",
+          "label",
+          "position",
+          "look_at",
+          "reference_frame_url"
+        ],
+        "title": "CameraAnchor"
+      },
+      "CartLineItem": {
+        "properties": {
+          "sku_id": {
+            "type": "string",
+            "title": "Sku Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Quantity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sku_id",
+          "quantity"
+        ],
+        "title": "CartLineItem"
+      },
+      "CheckoutLineResult": {
+        "properties": {
+          "sku_id": {
+            "type": "string",
+            "title": "Sku Id"
+          },
+          "requested_qty": {
+            "type": "integer",
+            "title": "Requested Qty"
+          },
+          "reserved_qty": {
+            "type": "integer",
+            "title": "Reserved Qty"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "RESERVED",
+              "RESCUE_OFFERED",
+              "OUT_OF_STOCK"
+            ],
+            "title": "Status"
+          },
+          "rescue_offer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RescueOffer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sku_id",
+          "requested_qty",
+          "reserved_qty",
+          "status"
+        ],
+        "title": "CheckoutLineResult"
+      },
+      "CheckoutRequest": {
+        "properties": {
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CartLineItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scenario_id",
+          "items"
+        ],
+        "title": "CheckoutRequest"
+      },
+      "CheckoutResponse": {
+        "properties": {
+          "order_id": {
+            "type": "string",
+            "title": "Order Id"
+          },
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId"
+          },
+          "approved": {
+            "type": "boolean",
+            "title": "Approved"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/CheckoutLineResult"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "inventory_seq": {
+            "type": "integer",
+            "title": "Inventory Seq"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "order_id",
+          "scenario_id",
+          "approved",
+          "results",
+          "inventory_seq"
+        ],
+        "title": "CheckoutResponse"
+      },
+      "EventIngestResponse": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "deduplicated": {
+            "type": "boolean",
+            "title": "Deduplicated"
+          },
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId"
+          },
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SkuInventoryState"
+          },
+          "generated_alert": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReconciliationAlert"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_id",
+          "deduplicated",
+          "scenario_id",
+          "seq",
+          "state"
+        ],
+        "title": "EventIngestResponse"
+      },
+      "EventType": {
+        "type": "string",
+        "enum": [
+          "SHELF_REMOVAL",
+          "SHELF_RETURN",
+          "POS_SALE",
+          "ORDER_RESERVED",
+          "ORDER_DELIVERED",
+          "ORDER_CANCELLED",
+          "RESTOCK_COMPLETED",
+          "HUMAN_ADJUSTMENT",
+          "PHANTOM_INJECTED"
+        ]
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status",
+            "default": "ok"
+          },
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioId"
+            },
+            "type": "array",
+            "title": "Scenarios"
+          },
+          "uptime_ms": {
+            "type": "integer",
+            "title": "Uptime Ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scenarios",
+          "uptime_ms"
+        ],
+        "title": "HealthResponse"
+      },
+      "HumanResolutionAction": {
+        "type": "string",
+        "enum": [
+          "APPROVE_ADJUSTMENT",
+          "MARK_RETURNED",
+          "DISMISS"
+        ]
+      },
+      "ProductSpec": {
+        "properties": {
+          "sku_id": {
+            "type": "string",
+            "title": "Sku Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "brand": {
+            "type": "string",
+            "title": "Brand"
+          },
+          "category": {
+            "type": "string",
+            "title": "Category"
+          },
+          "price_clp": {
+            "type": "integer",
+            "title": "Price Clp"
+          },
+          "unit_margin_clp": {
+            "type": "integer",
+            "title": "Unit Margin Clp"
+          },
+          "shelf_capacity": {
+            "type": "integer",
+            "title": "Shelf Capacity"
+          },
+          "initial_stock": {
+            "type": "integer",
+            "title": "Initial Stock"
+          },
+          "bay_id": {
+            "type": "string",
+            "title": "Bay Id"
+          },
+          "aisle": {
+            "type": "string",
+            "title": "Aisle"
+          },
+          "aisle_distance_m": {
+            "type": "number",
+            "title": "Aisle Distance M"
+          },
+          "restock_seconds": {
+            "type": "integer",
+            "title": "Restock Seconds"
+          },
+          "hourly_velocity": {
+            "type": "number",
+            "title": "Hourly Velocity"
+          },
+          "substitute_sku_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Substitute Sku Ids"
+          },
+          "image_slug": {
+            "type": "string",
+            "title": "Image Slug"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sku_id",
+          "name",
+          "brand",
+          "category",
+          "price_clp",
+          "unit_margin_clp",
+          "shelf_capacity",
+          "initial_stock",
+          "bay_id",
+          "aisle",
+          "aisle_distance_m",
+          "restock_seconds",
+          "hourly_velocity",
+          "substitute_sku_ids",
+          "image_slug"
+        ],
+        "title": "ProductSpec"
+      },
+      "ReconciliationAlert": {
+        "properties": {
+          "alert_id": {
+            "type": "string",
+            "title": "Alert Id"
+          },
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId"
+          },
+          "sku_id": {
+            "type": "string",
+            "title": "Sku Id"
+          },
+          "product_name": {
+            "type": "string",
+            "title": "Product Name"
+          },
+          "bay_id": {
+            "type": "string",
+            "title": "Bay Id"
+          },
+          "alert_kind": {
+            "$ref": "#/components/schemas/AlertKind"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AlertStatus"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "created_at_ms": {
+            "type": "integer",
+            "title": "Created At Ms"
+          },
+          "resolved_at_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At Ms"
+          },
+          "resolution_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "alert_id",
+          "scenario_id",
+          "sku_id",
+          "product_name",
+          "bay_id",
+          "alert_kind",
+          "status",
+          "quantity",
+          "confidence",
+          "message",
+          "created_at_ms"
+        ],
+        "title": "ReconciliationAlert"
+      },
+      "RescueOffer": {
+        "properties": {
+          "original_sku_id": {
+            "type": "string",
+            "title": "Original Sku Id"
+          },
+          "substitute_sku_id": {
+            "type": "string",
+            "title": "Substitute Sku Id"
+          },
+          "substitute_name": {
+            "type": "string",
+            "title": "Substitute Name"
+          },
+          "original_price_clp": {
+            "type": "integer",
+            "title": "Original Price Clp"
+          },
+          "discounted_price_clp": {
+            "type": "integer",
+            "title": "Discounted Price Clp"
+          },
+          "discount_pct": {
+            "type": "integer",
+            "title": "Discount Pct"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "source": {
+            "$ref": "#/components/schemas/RescueSource"
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "original_sku_id",
+          "substitute_sku_id",
+          "substitute_name",
+          "original_price_clp",
+          "discounted_price_clp",
+          "discount_pct",
+          "reason",
+          "source",
+          "latency_ms"
+        ],
+        "title": "RescueOffer"
+      },
+      "RescueSource": {
+        "type": "string",
+        "enum": [
+          "gemini_flash",
+          "groq_fast",
+          "deterministic_ram"
+        ]
+      },
+      "RestockCompleteRequest": {
+        "properties": {
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scenario_id"
+        ],
+        "title": "RestockCompleteRequest"
+      },
+      "RestockTask": {
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "title": "Task Id"
+          },
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId"
+          },
+          "sku_id": {
+            "type": "string",
+            "title": "Sku Id"
+          },
+          "product_name": {
+            "type": "string",
+            "title": "Product Name"
+          },
+          "bay_id": {
+            "type": "string",
+            "title": "Bay Id"
+          },
+          "aisle": {
+            "type": "string",
+            "title": "Aisle"
+          },
+          "camera_id": {
+            "type": "string",
+            "title": "Camera Id"
+          },
+          "priority_rank": {
+            "type": "integer",
+            "title": "Priority Rank"
+          },
+          "urgency": {
+            "$ref": "#/components/schemas/UrgencyLevel"
+          },
+          "units_to_restock": {
+            "type": "integer",
+            "title": "Units To Restock"
+          },
+          "observed_shelf_stock": {
+            "type": "integer",
+            "title": "Observed Shelf Stock"
+          },
+          "estimated_cart_stock": {
+            "type": "number",
+            "title": "Estimated Cart Stock"
+          },
+          "stockout_probability": {
+            "type": "number",
+            "title": "Stockout Probability"
+          },
+          "direct_loss_clp": {
+            "type": "integer",
+            "title": "Direct Loss Clp"
+          },
+          "cascade_loss_clp": {
+            "type": "integer",
+            "title": "Cascade Loss Clp"
+          },
+          "total_cbar_clp": {
+            "type": "integer",
+            "title": "Total Cbar Clp"
+          },
+          "affected_companion_skus": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Affected Companion Skus"
+          },
+          "aisle_distance_m": {
+            "type": "number",
+            "title": "Aisle Distance M"
+          },
+          "transport_weight": {
+            "type": "number",
+            "title": "Transport Weight"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "task_id",
+          "scenario_id",
+          "sku_id",
+          "product_name",
+          "bay_id",
+          "aisle",
+          "camera_id",
+          "priority_rank",
+          "urgency",
+          "units_to_restock",
+          "observed_shelf_stock",
+          "estimated_cart_stock",
+          "stockout_probability",
+          "direct_loss_clp",
+          "cascade_loss_clp",
+          "total_cbar_clp",
+          "affected_companion_skus",
+          "aisle_distance_m",
+          "transport_weight"
+        ],
+        "title": "RestockTask"
+      },
+      "RushSimulationResponse": {
+        "properties": {
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId"
+          },
+          "events_applied": {
+            "type": "integer",
+            "title": "Events Applied"
+          },
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "top_task_sku_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Top Task Sku Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scenario_id",
+          "events_applied",
+          "seq"
+        ],
+        "title": "RushSimulationResponse"
+      },
+      "ScenarioId": {
+        "type": "string",
+        "enum": [
+          "sim_lider",
+          "live_camera"
+        ]
+      },
+      "ScenarioResetResponse": {
+        "properties": {
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId"
+          },
+          "seq": {
+            "type": "integer",
+            "title": "Seq"
+          },
+          "sku_count": {
+            "type": "integer",
+            "title": "Sku Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scenario_id",
+          "seq",
+          "sku_count"
+        ],
+        "title": "ScenarioResetResponse"
+      },
+      "SkuInventoryState": {
+        "properties": {
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId"
+          },
+          "sku_id": {
+            "type": "string",
+            "title": "Sku Id"
+          },
+          "erp_stock": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Erp Stock"
+          },
+          "accounting_stock": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Accounting Stock"
+          },
+          "observed_shelf_stock": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Observed Shelf Stock"
+          },
+          "pending_removals": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Pending Removals"
+          },
+          "active_reservations": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Active Reservations"
+          },
+          "available_online": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Available Online"
+          },
+          "estimated_cart_stock": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Estimated Cart Stock"
+          },
+          "stockout_probability": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Stockout Probability"
+          },
+          "updated_at_ms": {
+            "type": "integer",
+            "title": "Updated At Ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scenario_id",
+          "sku_id",
+          "erp_stock",
+          "accounting_stock",
+          "observed_shelf_stock",
+          "pending_removals",
+          "active_reservations",
+          "available_online",
+          "estimated_cart_stock",
+          "stockout_probability",
+          "updated_at_ms"
+        ],
+        "title": "SkuInventoryState"
+      },
+      "StoreAnchorsContract": {
+        "properties": {
+          "scene_id": {
+            "type": "string",
+            "title": "Scene Id"
+          },
+          "spz_asset_url": {
+            "type": "string",
+            "title": "Spz Asset Url"
+          },
+          "backroom_origin": {
+            "$ref": "#/components/schemas/BackroomOrigin"
+          },
+          "cameras": {
+            "items": {
+              "$ref": "#/components/schemas/CameraAnchor"
+            },
+            "type": "array",
+            "title": "Cameras"
+          },
+          "bays": {
+            "items": {
+              "$ref": "#/components/schemas/BayAnchor"
+            },
+            "type": "array",
+            "title": "Bays"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scene_id",
+          "spz_asset_url",
+          "backroom_origin",
+          "cameras",
+          "bays"
+        ],
+        "title": "StoreAnchorsContract"
+      },
+      "StoreEventPayload": {
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "title": "Event Id"
+          },
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId"
+          },
+          "sku_id": {
+            "type": "string",
+            "title": "Sku Id"
+          },
+          "event_type": {
+            "$ref": "#/components/schemas/EventType"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Quantity"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence",
+            "default": 1.0
+          },
+          "camera_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Camera Id"
+          },
+          "reservation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reservation Id"
+          },
+          "timestamp_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp Ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "event_id",
+          "scenario_id",
+          "sku_id",
+          "event_type",
+          "quantity"
+        ],
+        "title": "StoreEventPayload"
+      },
+      "UrgencyLevel": {
+        "type": "string",
+        "enum": [
+          "CRITICAL",
+          "HIGH",
+          "MEDIUM",
+          "LOW"
+        ]
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Vec3": {
+        "properties": {
+          "x": {
+            "type": "number",
+            "title": "X"
+          },
+          "y": {
+            "type": "number",
+            "title": "Y"
+          },
+          "z": {
+            "type": "number",
+            "title": "Z"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "x",
+          "y",
+          "z"
+        ],
+        "title": "Vec3"
+      }
+    }
+  }
+}

@@ -1,0 +1,402 @@
+{
+  "store_id": "lider_express_santiago_centro",
+  "store_name": "Lider Express Santiago Centro",
+  "currency": "CLP",
+  "reconciliation_window_seconds": 900,
+  "low_confidence_threshold": 0.65,
+  "products": [
+    {
+      "sku_id": "SKU-PAN-COMPLETO",
+      "name": "Pan de Completo Lider 6 un.",
+      "brand": "Lider",
+      "category": "Panadería",
+      "price_clp": 2190,
+      "unit_margin_clp": 890,
+      "shelf_capacity": 32,
+      "initial_stock": 16,
+      "bay_id": "BAY-A1",
+      "aisle": "Pasillo 1 · Panadería",
+      "aisle_distance_m": 14.5,
+      "restock_seconds": 35,
+      "hourly_velocity": 16.5,
+      "substitute_sku_ids": [
+        "SKU-PAN-ARTESANO",
+        "SKU-PAN-MOLDE"
+      ],
+      "image_slug": "pan-completo-lider"
+    },
+    {
+      "sku_id": "SKU-PAN-ARTESANO",
+      "name": "Pan de Completo Artesano Ideal 6 un.",
+      "brand": "Ideal",
+      "category": "Panadería",
+      "price_clp": 2690,
+      "unit_margin_clp": 1080,
+      "shelf_capacity": 24,
+      "initial_stock": 14,
+      "bay_id": "BAY-A1",
+      "aisle": "Pasillo 1 · Panadería",
+      "aisle_distance_m": 15.0,
+      "restock_seconds": 40,
+      "hourly_velocity": 9.2,
+      "substitute_sku_ids": [
+        "SKU-PAN-COMPLETO",
+        "SKU-PAN-MOLDE"
+      ],
+      "image_slug": "pan-artesano-ideal"
+    },
+    {
+      "sku_id": "SKU-PAN-MOLDE",
+      "name": "Pan de Molde Blanco Ideal 550 g",
+      "brand": "Ideal",
+      "category": "Panadería",
+      "price_clp": 2390,
+      "unit_margin_clp": 920,
+      "shelf_capacity": 28,
+      "initial_stock": 19,
+      "bay_id": "BAY-A1",
+      "aisle": "Pasillo 1 · Panadería",
+      "aisle_distance_m": 15.5,
+      "restock_seconds": 40,
+      "hourly_velocity": 10.4,
+      "substitute_sku_ids": [
+        "SKU-PAN-ARTESANO",
+        "SKU-PAN-COMPLETO"
+      ],
+      "image_slug": "pan-molde-ideal"
+    },
+    {
+      "sku_id": "SKU-VIENESA-5UN",
+      "name": "Vienesa Tradicional San Jorge 5 un.",
+      "brand": "San Jorge",
+      "category": "Cecinas",
+      "price_clp": 2890,
+      "unit_margin_clp": 1150,
+      "shelf_capacity": 30,
+      "initial_stock": 18,
+      "bay_id": "BAY-A2",
+      "aisle": "Pasillo 1 · Cecinas",
+      "aisle_distance_m": 21.0,
+      "restock_seconds": 45,
+      "hourly_velocity": 13.2,
+      "substitute_sku_ids": [
+        "SKU-VIENESA-PAVO"
+      ],
+      "image_slug": "vienesa-tradicional-san-jorge"
+    },
+    {
+      "sku_id": "SKU-VIENESA-PAVO",
+      "name": "Vienesa de Pavo Sopraval 5 un.",
+      "brand": "Sopraval",
+      "category": "Cecinas",
+      "price_clp": 3190,
+      "unit_margin_clp": 1240,
+      "shelf_capacity": 24,
+      "initial_stock": 12,
+      "bay_id": "BAY-A2",
+      "aisle": "Pasillo 1 · Cecinas",
+      "aisle_distance_m": 21.5,
+      "restock_seconds": 45,
+      "hourly_velocity": 7.8,
+      "substitute_sku_ids": [
+        "SKU-VIENESA-5UN"
+      ],
+      "image_slug": "vienesa-pavo-sopraval"
+    },
+    {
+      "sku_id": "SKU-PALTA-HASS",
+      "name": "Palta Hass Malla 700 g",
+      "brand": "Nuestra Tierra",
+      "category": "Verduras",
+      "price_clp": 4290,
+      "unit_margin_clp": 1690,
+      "shelf_capacity": 24,
+      "initial_stock": 11,
+      "bay_id": "BAY-B1",
+      "aisle": "Pasillo 2 · Verduras",
+      "aisle_distance_m": 18.5,
+      "restock_seconds": 55,
+      "hourly_velocity": 12.6,
+      "substitute_sku_ids": [
+        "SKU-TOMATE-GRANEL"
+      ],
+      "image_slug": "palta-hass-malla"
+    },
+    {
+      "sku_id": "SKU-TOMATE-GRANEL",
+      "name": "Tomate Larga Vida Bandeja 1 kg",
+      "brand": "Nuestra Tierra",
+      "category": "Verduras",
+      "price_clp": 1990,
+      "unit_margin_clp": 790,
+      "shelf_capacity": 30,
+      "initial_stock": 17,
+      "bay_id": "BAY-B1",
+      "aisle": "Pasillo 2 · Verduras",
+      "aisle_distance_m": 19.0,
+      "restock_seconds": 50,
+      "hourly_velocity": 11.8,
+      "substitute_sku_ids": [
+        "SKU-PALTA-HASS"
+      ],
+      "image_slug": "tomate-larga-vida"
+    },
+    {
+      "sku_id": "SKU-MAYO-KRAFT",
+      "name": "Mayonesa Kraft Doypack 775 g",
+      "brand": "Kraft",
+      "category": "Despensa",
+      "price_clp": 3490,
+      "unit_margin_clp": 1390,
+      "shelf_capacity": 28,
+      "initial_stock": 15,
+      "bay_id": "BAY-B2",
+      "aisle": "Pasillo 2 · Despensa",
+      "aisle_distance_m": 25.5,
+      "restock_seconds": 45,
+      "hourly_velocity": 9.6,
+      "substitute_sku_ids": [
+        "SKU-KETCHUP-JB"
+      ],
+      "image_slug": "mayonesa-kraft-doypack"
+    },
+    {
+      "sku_id": "SKU-KETCHUP-JB",
+      "name": "Ketchup JB Doypack 500 g",
+      "brand": "JB",
+      "category": "Despensa",
+      "price_clp": 1890,
+      "unit_margin_clp": 760,
+      "shelf_capacity": 26,
+      "initial_stock": 16,
+      "bay_id": "BAY-B2",
+      "aisle": "Pasillo 2 · Despensa",
+      "aisle_distance_m": 26.0,
+      "restock_seconds": 40,
+      "hourly_velocity": 7.4,
+      "substitute_sku_ids": [
+        "SKU-MAYO-KRAFT"
+      ],
+      "image_slug": "ketchup-jb-doypack"
+    },
+    {
+      "sku_id": "SKU-FIDEOS-CAROZZI",
+      "name": "Spaghetti N°5 Carozzi 400 g",
+      "brand": "Carozzi",
+      "category": "Despensa",
+      "price_clp": 1290,
+      "unit_margin_clp": 490,
+      "shelf_capacity": 36,
+      "initial_stock": 22,
+      "bay_id": "BAY-B2",
+      "aisle": "Pasillo 2 · Despensa",
+      "aisle_distance_m": 26.5,
+      "restock_seconds": 45,
+      "hourly_velocity": 11.0,
+      "substitute_sku_ids": [
+        "SKU-PAN-MOLDE"
+      ],
+      "image_slug": "spaghetti-carozzi-5"
+    },
+    {
+      "sku_id": "SKU-SALSA-POMAROLA",
+      "name": "Salsa de Tomate Pomarola Italiana 200 g",
+      "brand": "Pomarola",
+      "category": "Despensa",
+      "price_clp": 1290,
+      "unit_margin_clp": 480,
+      "shelf_capacity": 36,
+      "initial_stock": 20,
+      "bay_id": "BAY-B2",
+      "aisle": "Pasillo 2 · Despensa",
+      "aisle_distance_m": 27.0,
+      "restock_seconds": 40,
+      "hourly_velocity": 10.5,
+      "substitute_sku_ids": [
+        "SKU-KETCHUP-JB"
+      ],
+      "image_slug": "salsa-pomarola-italiana"
+    },
+    {
+      "sku_id": "SKU-QUESO-RALLADO",
+      "name": "Queso Rallado Parmesano Colun 80 g",
+      "brand": "Colun",
+      "category": "Lácteos",
+      "price_clp": 1890,
+      "unit_margin_clp": 720,
+      "shelf_capacity": 28,
+      "initial_stock": 15,
+      "bay_id": "BAY-C1",
+      "aisle": "Pasillo 3 · Lácteos",
+      "aisle_distance_m": 24.0,
+      "restock_seconds": 35,
+      "hourly_velocity": 8.4,
+      "substitute_sku_ids": [
+        "SKU-LECHE-COLUN"
+      ],
+      "image_slug": "queso-rallado-colun"
+    },
+    {
+      "sku_id": "SKU-LECHE-COLUN",
+      "name": "Leche Entera Natural Colun 1 L",
+      "brand": "Colun",
+      "category": "Lácteos",
+      "price_clp": 1390,
+      "unit_margin_clp": 490,
+      "shelf_capacity": 36,
+      "initial_stock": 24,
+      "bay_id": "BAY-C1",
+      "aisle": "Pasillo 3 · Lácteos",
+      "aisle_distance_m": 24.5,
+      "restock_seconds": 55,
+      "hourly_velocity": 14.2,
+      "substitute_sku_ids": [
+        "SKU-LECHE-SOPROLE"
+      ],
+      "image_slug": "leche-entera-colun"
+    },
+    {
+      "sku_id": "SKU-LECHE-SOPROLE",
+      "name": "Leche Entera Natural Soprole 1 L",
+      "brand": "Soprole",
+      "category": "Lácteos",
+      "price_clp": 1350,
+      "unit_margin_clp": 470,
+      "shelf_capacity": 36,
+      "initial_stock": 21,
+      "bay_id": "BAY-C1",
+      "aisle": "Pasillo 3 · Lácteos",
+      "aisle_distance_m": 25.0,
+      "restock_seconds": 55,
+      "hourly_velocity": 12.8,
+      "substitute_sku_ids": [
+        "SKU-LECHE-COLUN"
+      ],
+      "image_slug": "leche-entera-soprole"
+    },
+    {
+      "sku_id": "SKU-BEBIDA-COLA",
+      "name": "Bebida Coca-Cola Original Retornable 2 L",
+      "brand": "Coca-Cola",
+      "category": "Bebidas",
+      "price_clp": 2290,
+      "unit_margin_clp": 850,
+      "shelf_capacity": 32,
+      "initial_stock": 18,
+      "bay_id": "BAY-C2",
+      "aisle": "Pasillo 3 · Bebidas",
+      "aisle_distance_m": 32.5,
+      "restock_seconds": 65,
+      "hourly_velocity": 13.6,
+      "substitute_sku_ids": [
+        "SKU-LECHE-SOPROLE"
+      ],
+      "image_slug": "coca-cola-retornable-2l"
+    },
+    {
+      "sku_id": "SKU-PISCO-MISTRAL",
+      "name": "Pisco Mistral Especial 35° 750 ml",
+      "brand": "Mistral",
+      "category": "Bebidas",
+      "price_clp": 7990,
+      "unit_margin_clp": 2790,
+      "shelf_capacity": 18,
+      "initial_stock": 10,
+      "bay_id": "BAY-C2",
+      "aisle": "Pasillo 3 · Bebidas",
+      "aisle_distance_m": 33.5,
+      "restock_seconds": 60,
+      "hourly_velocity": 5.2,
+      "substitute_sku_ids": [
+        "SKU-BEBIDA-COLA"
+      ],
+      "image_slug": "pisco-mistral-35"
+    }
+  ],
+  "causal_links": [
+    {
+      "trigger_sku_id": "SKU-PAN-COMPLETO",
+      "dependent_sku_id": "SKU-VIENESA-5UN",
+      "drop_probability": 0.88,
+      "rationale": "Sin pan lengua para completo italiano, los clientes postergan la compra de vienesas tradicionales."
+    },
+    {
+      "trigger_sku_id": "SKU-PAN-COMPLETO",
+      "dependent_sku_id": "SKU-PALTA-HASS",
+      "drop_probability": 0.84,
+      "rationale": "La palta Hass en formato malla es el ingrediente esencial de la once de completos chilenos."
+    },
+    {
+      "trigger_sku_id": "SKU-PAN-COMPLETO",
+      "dependent_sku_id": "SKU-TOMATE-GRANEL",
+      "drop_probability": 0.79,
+      "rationale": "El quiebre de pan de completo frena el armado de la canasta fresca con tomate larga vida."
+    },
+    {
+      "trigger_sku_id": "SKU-PAN-COMPLETO",
+      "dependent_sku_id": "SKU-MAYO-KRAFT",
+      "drop_probability": 0.76,
+      "rationale": "El consumo de mayonesa en doypack depende fuertemente de la compra conjunta para completos."
+    },
+    {
+      "trigger_sku_id": "SKU-PAN-COMPLETO",
+      "dependent_sku_id": "SKU-KETCHUP-JB",
+      "drop_probability": 0.72,
+      "rationale": "El aderezo complementario cae de la canasta familiar cuando falta el pan principal de once."
+    },
+    {
+      "trigger_sku_id": "SKU-PAN-ARTESANO",
+      "dependent_sku_id": "SKU-VIENESA-PAVO",
+      "drop_probability": 0.68,
+      "rationale": "Quienes buscan pan artesano suelen combinarlo con vienesas de pavo de mayor margen."
+    },
+    {
+      "trigger_sku_id": "SKU-PAN-ARTESANO",
+      "dependent_sku_id": "SKU-PALTA-HASS",
+      "drop_probability": 0.65,
+      "rationale": "El comprador de pan artesano abandona la palta lista para consumir ante falta de stock."
+    },
+    {
+      "trigger_sku_id": "SKU-VIENESA-5UN",
+      "dependent_sku_id": "SKU-MAYO-KRAFT",
+      "drop_probability": 0.58,
+      "rationale": "La falta de vienesas reduce la rotación inmediata de mayonesa familiar en el mismo viaje."
+    },
+    {
+      "trigger_sku_id": "SKU-PALTA-HASS",
+      "dependent_sku_id": "SKU-PAN-MOLDE",
+      "drop_probability": 0.52,
+      "rationale": "La palta Hass impulsa la compra de pan de molde para desayunos y tostadas."
+    },
+    {
+      "trigger_sku_id": "SKU-FIDEOS-CAROZZI",
+      "dependent_sku_id": "SKU-SALSA-POMAROLA",
+      "drop_probability": 0.78,
+      "rationale": "Sin spaghetti tradicional, el cliente descarta llevar salsa de tomate lista para el almuerzo."
+    },
+    {
+      "trigger_sku_id": "SKU-FIDEOS-CAROZZI",
+      "dependent_sku_id": "SKU-QUESO-RALLADO",
+      "drop_probability": 0.64,
+      "rationale": "El queso rallado parmesano se compra principalmente como acompañamiento directo de pastas."
+    },
+    {
+      "trigger_sku_id": "SKU-SALSA-POMAROLA",
+      "dependent_sku_id": "SKU-QUESO-RALLADO",
+      "drop_probability": 0.48,
+      "rationale": "El quiebre de salsa italiana disminuye el ticket cruzado hacia queso rallado en lácteos."
+    },
+    {
+      "trigger_sku_id": "SKU-PISCO-MISTRAL",
+      "dependent_sku_id": "SKU-BEBIDA-COLA",
+      "drop_probability": 0.82,
+      "rationale": "La compra de pisco arrastra bebida cola retornable de dos litros para preparar piscola."
+    },
+    {
+      "trigger_sku_id": "SKU-LECHE-COLUN",
+      "dependent_sku_id": "SKU-PAN-MOLDE",
+      "drop_probability": 0.44,
+      "rationale": "El abastecimiento de leche entera suele acompañarse de pan de molde para el desayuno escolar."
+    }
+  ]
+}
