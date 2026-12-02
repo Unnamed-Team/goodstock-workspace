@@ -1,0 +1,339 @@
+{
+  "scene_id": "lider_express_santiago_centro_v1",
+  "spz_asset_url": "/scene/lider_express_demo.spz",
+  "backroom_origin": {
+    "x": -12.0,
+    "y": 0.0,
+    "z": -8.0,
+    "label": "Trastienda"
+  },
+  "cameras": [
+    {
+      "camera_id": "CAM-PASILLO-01",
+      "label": "CCTV Pasillo 1 · Panadería y Cecinas",
+      "position": {
+        "x": -4.0,
+        "y": 3.4,
+        "z": -5.5
+      },
+      "look_at": {
+        "x": -4.0,
+        "y": 1.1,
+        "z": 2.5
+      },
+      "reference_frame_url": "/scene/cctv_frames/cam_pasillo_01.svg"
+    },
+    {
+      "camera_id": "CAM-PASILLO-02",
+      "label": "CCTV Pasillo 2 · Verduras y Despensa",
+      "position": {
+        "x": 1.5,
+        "y": 3.4,
+        "z": -5.5
+      },
+      "look_at": {
+        "x": 1.5,
+        "y": 1.1,
+        "z": 2.5
+      },
+      "reference_frame_url": "/scene/cctv_frames/cam_pasillo_02.svg"
+    },
+    {
+      "camera_id": "CAM-PASILLO-03",
+      "label": "CCTV Pasillo 3 · Lácteos y Bebidas",
+      "position": {
+        "x": 7.0,
+        "y": 3.4,
+        "z": -5.5
+      },
+      "look_at": {
+        "x": 7.0,
+        "y": 1.1,
+        "z": 2.5
+      },
+      "reference_frame_url": "/scene/cctv_frames/cam_pasillo_03.svg"
+    }
+  ],
+  "bays": [
+    {
+      "bay_id": "BAY-A1",
+      "aisle": "Pasillo 1 · Panadería",
+      "camera_id": "CAM-PASILLO-01",
+      "sku_ids": [
+        "SKU-PAN-COMPLETO",
+        "SKU-PAN-ARTESANO",
+        "SKU-PAN-MOLDE"
+      ],
+      "bounds_min": {
+        "x": -5.8,
+        "y": 0.0,
+        "z": -3.0
+      },
+      "bounds_max": {
+        "x": -4.8,
+        "y": 2.2,
+        "z": 1.0
+      },
+      "camera_focus": {
+        "x": -4.8,
+        "y": 1.2,
+        "z": -1.0
+      },
+      "route_waypoints": [
+        {
+          "x": -12.0,
+          "y": 0.0,
+          "z": -8.0
+        },
+        {
+          "x": -8.0,
+          "y": 0.0,
+          "z": -6.2
+        },
+        {
+          "x": -4.0,
+          "y": 0.0,
+          "z": -5.2
+        },
+        {
+          "x": -4.0,
+          "y": 0.0,
+          "z": -1.0
+        }
+      ]
+    },
+    {
+      "bay_id": "BAY-A2",
+      "aisle": "Pasillo 1 · Cecinas",
+      "camera_id": "CAM-PASILLO-01",
+      "sku_ids": [
+        "SKU-VIENESA-5UN",
+        "SKU-VIENESA-PAVO"
+      ],
+      "bounds_min": {
+        "x": -3.2,
+        "y": 0.0,
+        "z": 2.5
+      },
+      "bounds_max": {
+        "x": -2.2,
+        "y": 2.2,
+        "z": 6.5
+      },
+      "camera_focus": {
+        "x": -3.2,
+        "y": 1.2,
+        "z": 4.5
+      },
+      "route_waypoints": [
+        {
+          "x": -12.0,
+          "y": 0.0,
+          "z": -8.0
+        },
+        {
+          "x": -8.0,
+          "y": 0.0,
+          "z": -6.2
+        },
+        {
+          "x": -4.0,
+          "y": 0.0,
+          "z": -5.2
+        },
+        {
+          "x": -4.0,
+          "y": 0.0,
+          "z": 4.5
+        }
+      ]
+    },
+    {
+      "bay_id": "BAY-B1",
+      "aisle": "Pasillo 2 · Verduras",
+      "camera_id": "CAM-PASILLO-02",
+      "sku_ids": [
+        "SKU-PALTA-HASS",
+        "SKU-TOMATE-GRANEL"
+      ],
+      "bounds_min": {
+        "x": -0.3,
+        "y": 0.0,
+        "z": -3.0
+      },
+      "bounds_max": {
+        "x": 0.7,
+        "y": 2.0,
+        "z": 1.0
+      },
+      "camera_focus": {
+        "x": 0.7,
+        "y": 1.1,
+        "z": -1.0
+      },
+      "route_waypoints": [
+        {
+          "x": -12.0,
+          "y": 0.0,
+          "z": -8.0
+        },
+        {
+          "x": -5.5,
+          "y": 0.0,
+          "z": -6.2
+        },
+        {
+          "x": 1.5,
+          "y": 0.0,
+          "z": -5.2
+        },
+        {
+          "x": 1.5,
+          "y": 0.0,
+          "z": -1.0
+        }
+      ]
+    },
+    {
+      "bay_id": "BAY-B2",
+      "aisle": "Pasillo 2 · Despensa",
+      "camera_id": "CAM-PASILLO-02",
+      "sku_ids": [
+        "SKU-MAYO-KRAFT",
+        "SKU-KETCHUP-JB",
+        "SKU-FIDEOS-CAROZZI",
+        "SKU-SALSA-POMAROLA"
+      ],
+      "bounds_min": {
+        "x": 2.3,
+        "y": 0.0,
+        "z": 2.5
+      },
+      "bounds_max": {
+        "x": 3.3,
+        "y": 2.2,
+        "z": 7.0
+      },
+      "camera_focus": {
+        "x": 2.3,
+        "y": 1.2,
+        "z": 4.75
+      },
+      "route_waypoints": [
+        {
+          "x": -12.0,
+          "y": 0.0,
+          "z": -8.0
+        },
+        {
+          "x": -5.5,
+          "y": 0.0,
+          "z": -6.2
+        },
+        {
+          "x": 1.5,
+          "y": 0.0,
+          "z": -5.2
+        },
+        {
+          "x": 1.5,
+          "y": 0.0,
+          "z": 4.75
+        }
+      ]
+    },
+    {
+      "bay_id": "BAY-C1",
+      "aisle": "Pasillo 3 · Lácteos",
+      "camera_id": "CAM-PASILLO-03",
+      "sku_ids": [
+        "SKU-QUESO-RALLADO",
+        "SKU-LECHE-COLUN",
+        "SKU-LECHE-SOPROLE"
+      ],
+      "bounds_min": {
+        "x": 5.2,
+        "y": 0.0,
+        "z": -3.0
+      },
+      "bounds_max": {
+        "x": 6.2,
+        "y": 2.2,
+        "z": 1.0
+      },
+      "camera_focus": {
+        "x": 6.2,
+        "y": 1.2,
+        "z": -1.0
+      },
+      "route_waypoints": [
+        {
+          "x": -12.0,
+          "y": 0.0,
+          "z": -8.0
+        },
+        {
+          "x": -3.0,
+          "y": 0.0,
+          "z": -6.2
+        },
+        {
+          "x": 7.0,
+          "y": 0.0,
+          "z": -5.2
+        },
+        {
+          "x": 7.0,
+          "y": 0.0,
+          "z": -1.0
+        }
+      ]
+    },
+    {
+      "bay_id": "BAY-C2",
+      "aisle": "Pasillo 3 · Bebidas",
+      "camera_id": "CAM-PASILLO-03",
+      "sku_ids": [
+        "SKU-BEBIDA-COLA",
+        "SKU-PISCO-MISTRAL"
+      ],
+      "bounds_min": {
+        "x": 7.8,
+        "y": 0.0,
+        "z": 2.5
+      },
+      "bounds_max": {
+        "x": 8.8,
+        "y": 2.2,
+        "z": 7.0
+      },
+      "camera_focus": {
+        "x": 7.8,
+        "y": 1.2,
+        "z": 4.75
+      },
+      "route_waypoints": [
+        {
+          "x": -12.0,
+          "y": 0.0,
+          "z": -8.0
+        },
+        {
+          "x": -3.0,
+          "y": 0.0,
+          "z": -6.2
+        },
+        {
+          "x": 7.0,
+          "y": 0.0,
+          "z": -5.2
+        },
+        {
+          "x": 7.0,
+          "y": 0.0,
+          "z": 4.75
+        }
+      ]
+    }
+  ]
+}

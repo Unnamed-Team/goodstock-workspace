@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://goodstock.unnamed-team.local/contracts/store_anchors.schema.json",
+  "title": "StoreAnchors",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scene_id",
+    "spz_asset_url",
+    "backroom_origin",
+    "cameras",
+    "bays"
+  ],
+  "properties": {
+    "scene_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "spz_asset_url": {
+      "type": "string",
+      "minLength": 1
+    },
+    "backroom_origin": {
+      "$ref": "#/$defs/BackroomOrigin"
+    },
+    "cameras": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/CameraAnchor"
+      }
+    },
+    "bays": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/BayAnchor"
+      }
+    }
+  },
+  "$defs": {
+    "Vec3": {
+      "title": "Vec3",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "z"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        }
+      }
+    },
+    "BackroomOrigin": {
+      "title": "BackroomOrigin",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x",
+        "y",
+        "z",
+        "label"
+      ],
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "z": {
+          "type": "number"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "CameraAnchor": {
+      "title": "CameraAnchor",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "camera_id",
+        "label",
+        "position",
+        "look_at",
+        "reference_frame_url"
+      ],
+      "properties": {
+        "camera_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "position": {
+          "$ref": "#/$defs/Vec3"
+        },
+        "look_at": {
+          "$ref": "#/$defs/Vec3"
+        },
+        "reference_frame_url": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "BayAnchor": {
+      "title": "BayAnchor",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bay_id",
+        "aisle",
+        "camera_id",
+        "sku_ids",
+        "bounds_min",
+        "bounds_max",
+        "camera_focus",
+        "route_waypoints"
+      ],
+      "properties": {
+        "bay_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "aisle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "camera_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sku_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "bounds_min": {
+          "$ref": "#/$defs/Vec3"
+        },
+        "bounds_max": {
+          "$ref": "#/$defs/Vec3"
+        },
+        "camera_focus": {
+          "$ref": "#/$defs/Vec3"
+        },
+        "route_waypoints": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/Vec3"
+          }
+        }
+      }
+    }
+  }
+}

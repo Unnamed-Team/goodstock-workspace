@@ -1,58 +1,48 @@
 set windows-shell := ["pwsh.exe", "-NoLogo", "-Command"]
 
 default:
-    @just --list
+    just --list
 
 status:
-    git status -sb
-    git -C core status -sb
-    git -C web status -sb
+    git status --short
+    git submodule status
 
 pull-all:
-    git pull --recurse-submodules
+    git pull --ff-only
+    git submodule update --init --remote --merge
 
-[windows]
 install:
-    if (Test-Path core/pyproject.toml) { uv --directory core sync } else { Write-Host "core/pyproject.toml not initialized yet" }
-    if (Test-Path web/package.json) { pnpm --dir web install } else { Write-Host "web/package.json not initialized yet" }
+    uv --directory core sync --all-groups
+    pnpm --dir web install --frozen-lockfile
 
-[unix]
-install:
-    if [ -f core/pyproject.toml ]; then uv --directory core sync; else echo "core/pyproject.toml not initialized yet"; fi
-    if [ -f web/package.json ]; then pnpm --dir web install; else echo "web/package.json not initialized yet"; fi
-
-[windows]
 sync-contracts:
-    @Write-Host "Waiting for contracts/ and generators in core/ and web/ (Phase 0)"
+    uv --directory core run python ../scripts/sync_contracts.py
 
-[unix]
-sync-contracts:
-    @echo "Waiting for contracts/ and generators in core/ and web/ (Phase 0)"
-
-[windows]
 typecheck:
-    if (Test-Path core/pyproject.toml) { uv --directory core run mypy --strict src } else { Write-Host "core not initialized" }
-    if (Test-Path web/package.json) { pnpm --dir web exec tsc --noEmit } else { Write-Host "web not initialized" }
+    uv --directory core run mypy --strict src
+    uv --directory core run ty check src
+    pnpm --dir web exec tsc --noEmit
 
-[unix]
-typecheck:
-    if [ -f core/pyproject.toml ]; then uv --directory core run mypy --strict src; else echo "core not initialized"; fi
-    if [ -f web/package.json ]; then pnpm --dir web exec tsc --noEmit; else echo "web not initialized"; fi
+lint:
+    uv --directory core run ruff check src tests
 
-[windows]
 test:
-    if (Test-Path core/pyproject.toml) { uv --directory core run pytest } else { Write-Host "core not initialized" }
-    if (Test-Path web/package.json) { pnpm --dir web build } else { Write-Host "web not initialized" }
+    uv --directory core run pytest
+    pnpm --dir web build
 
-[unix]
-test:
-    if [ -f core/pyproject.toml ]; then uv --directory core run pytest; else echo "core not initialized"; fi
-    if [ -f web/package.json ]; then pnpm --dir web build; else echo "web not initialized"; fi
+verify: sync-contracts lint typecheck test
 
-verify: typecheck test
+dev-core:
+    uv --directory core run uvicorn src.api.http_app:create_app --factory --host 0.0.0.0 --port 7860 --reload
+
+dev-web:
+    pnpm --dir web dev
 
 build-image:
     docker build -t goodstock-mvp:latest .
+
+run-image:
+    docker run --rm -p 7860:7860 --env-file .env goodstock-mvp:latest
 
 tunnel:
     cloudflared tunnel --url http://localhost:7860

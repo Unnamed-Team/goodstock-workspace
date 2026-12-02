@@ -1,0 +1,470 @@
+{
+  "contract_name": "goodstock_realtime_and_rest",
+  "version": "1.0.0",
+  "encoding": "msgpack",
+  "ws_endpoint": "/ws/state",
+  "scenarios": [
+    "sim_lider",
+    "live_camera"
+  ],
+  "event_types": [
+    "SHELF_REMOVAL",
+    "SHELF_RETURN",
+    "POS_SALE",
+    "ORDER_RESERVED",
+    "ORDER_DELIVERED",
+    "ORDER_CANCELLED",
+    "RESTOCK_COMPLETED",
+    "HUMAN_ADJUSTMENT",
+    "PHANTOM_INJECTED"
+  ],
+  "alert_statuses": [
+    "PENDING_REVIEW",
+    "APPROVED_ADJUSTMENT",
+    "RETURNED_TO_SHELF",
+    "DISMISSED"
+  ],
+  "alert_kinds": [
+    "UNRECONCILED_REMOVAL_WINDOW",
+    "LOW_CONFIDENCE_VISION",
+    "PHANTOM_STOCK_DETECTED"
+  ],
+  "human_resolution_actions": [
+    "APPROVE_ADJUSTMENT",
+    "MARK_RETURNED",
+    "DISMISS"
+  ],
+  "urgency_levels": [
+    "CRITICAL",
+    "HIGH",
+    "MEDIUM",
+    "LOW"
+  ],
+  "ws_frame_types": [
+    "STATE_SNAPSHOT",
+    "INVENTORY_UPDATED",
+    "ALERT_UPDATED",
+    "SCENARIO_RESET",
+    "EVENT_ACK"
+  ],
+  "rescue_sources": [
+    "gemini_flash",
+    "groq_fast",
+    "deterministic_ram"
+  ],
+  "enums": [
+    {
+      "name": "ScenarioId",
+      "source_key": "scenarios"
+    },
+    {
+      "name": "EventType",
+      "source_key": "event_types"
+    },
+    {
+      "name": "AlertStatus",
+      "source_key": "alert_statuses"
+    },
+    {
+      "name": "AlertKind",
+      "source_key": "alert_kinds"
+    },
+    {
+      "name": "HumanResolutionAction",
+      "source_key": "human_resolution_actions"
+    },
+    {
+      "name": "UrgencyLevel",
+      "source_key": "urgency_levels"
+    },
+    {
+      "name": "WsFrameType",
+      "source_key": "ws_frame_types"
+    },
+    {
+      "name": "RescueSource",
+      "source_key": "rescue_sources"
+    }
+  ],
+  "envelopes": {
+    "outbound": {
+      "model": "WsEnvelope",
+      "encoding": "msgpack",
+      "discriminator": "frame_type",
+      "frame_types_ref": "ws_frame_types"
+    },
+    "inbound": {
+      "model": "WsInboundTelemetry",
+      "encoding": "msgpack",
+      "discriminator": "kind",
+      "kinds": [
+        "INGEST_EVENT",
+        "PING",
+        "REQUEST_SNAPSHOT"
+      ]
+    }
+  },
+  "events": {
+    "payload_model": "StoreEventPayload",
+    "descriptors": {
+      "SHELF_REMOVAL": {
+        "origin": "vision_or_simulator",
+        "delta_direction": "decrease_observed_shelf"
+      },
+      "SHELF_RETURN": {
+        "origin": "vision_or_associate",
+        "delta_direction": "increase_observed_shelf"
+      },
+      "POS_SALE": {
+        "origin": "pos_terminal",
+        "delta_direction": "decrease_accounting_and_erp"
+      },
+      "ORDER_RESERVED": {
+        "origin": "ecommerce_checkout",
+        "delta_direction": "increase_active_reservations"
+      },
+      "ORDER_DELIVERED": {
+        "origin": "ecommerce_fulfillment",
+        "delta_direction": "finalize_reservation_sale"
+      },
+      "ORDER_CANCELLED": {
+        "origin": "ecommerce_checkout",
+        "delta_direction": "release_active_reservation"
+      },
+      "RESTOCK_COMPLETED": {
+        "origin": "store_associate",
+        "delta_direction": "replenish_observed_shelf"
+      },
+      "HUMAN_ADJUSTMENT": {
+        "origin": "store_supervisor",
+        "delta_direction": "reconcile_accounting_stock"
+      },
+      "PHANTOM_INJECTED": {
+        "origin": "scenario_controller",
+        "delta_direction": "create_erp_shelf_divergence"
+      }
+    }
+  },
+  "rest_endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/state",
+      "response_model": "WsEnvelope"
+    },
+    {
+      "method": "GET",
+      "path": "/api/catalog",
+      "response_model": "CatalogContract"
+    },
+    {
+      "method": "GET",
+      "path": "/api/anchors",
+      "response_model": "StoreAnchorsContract"
+    },
+    {
+      "method": "POST",
+      "path": "/api/events",
+      "request_model": "StoreEventPayload",
+      "response_model": "WsEnvelope"
+    },
+    {
+      "method": "POST",
+      "path": "/api/checkout",
+      "request_model": "CheckoutRequest",
+      "response_model": "CheckoutResponse"
+    },
+    {
+      "method": "POST",
+      "path": "/api/orders/accept-substitute",
+      "request_model": "AcceptSubstituteRequest",
+      "response_model": "CheckoutResponse"
+    },
+    {
+      "method": "POST",
+      "path": "/api/alerts/{alert_id}/review",
+      "request_model": "AlertReviewRequest",
+      "response_model": "WsEnvelope"
+    },
+    {
+      "method": "POST",
+      "path": "/api/tasks/{task_id}/complete",
+      "request_model": "RestockCompleteRequest",
+      "response_model": "WsEnvelope"
+    }
+  ],
+  "models": [
+    {
+      "name": "Vec3",
+      "fields": [
+        { "name": "x", "type": "float" },
+        { "name": "y", "type": "float" },
+        { "name": "z", "type": "float" }
+      ]
+    },
+    {
+      "name": "BackroomOrigin",
+      "fields": [
+        { "name": "x", "type": "float" },
+        { "name": "y", "type": "float" },
+        { "name": "z", "type": "float" },
+        { "name": "label", "type": "str" }
+      ]
+    },
+    {
+      "name": "CameraAnchor",
+      "fields": [
+        { "name": "camera_id", "type": "str" },
+        { "name": "label", "type": "str" },
+        { "name": "position", "ref": "Vec3" },
+        { "name": "look_at", "ref": "Vec3" },
+        { "name": "reference_frame_url", "type": "str" }
+      ]
+    },
+    {
+      "name": "BayAnchor",
+      "fields": [
+        { "name": "bay_id", "type": "str" },
+        { "name": "aisle", "type": "str" },
+        { "name": "camera_id", "type": "str" },
+        { "name": "sku_ids", "list_of": "str" },
+        { "name": "bounds_min", "ref": "Vec3" },
+        { "name": "bounds_max", "ref": "Vec3" },
+        { "name": "camera_focus", "ref": "Vec3" },
+        { "name": "route_waypoints", "list_of": "Vec3" }
+      ]
+    },
+    {
+      "name": "StoreAnchorsContract",
+      "fields": [
+        { "name": "scene_id", "type": "str" },
+        { "name": "spz_asset_url", "type": "str" },
+        { "name": "backroom_origin", "ref": "BackroomOrigin" },
+        { "name": "cameras", "list_of": "CameraAnchor" },
+        { "name": "bays", "list_of": "BayAnchor" }
+      ]
+    },
+    {
+      "name": "ProductSpec",
+      "fields": [
+        { "name": "sku_id", "type": "str" },
+        { "name": "name", "type": "str" },
+        { "name": "brand", "type": "str" },
+        { "name": "category", "type": "str" },
+        { "name": "price_clp", "type": "int" },
+        { "name": "unit_margin_clp", "type": "int" },
+        { "name": "shelf_capacity", "type": "int" },
+        { "name": "initial_stock", "type": "int" },
+        { "name": "bay_id", "type": "str" },
+        { "name": "aisle", "type": "str" },
+        { "name": "aisle_distance_m", "type": "float" },
+        { "name": "restock_seconds", "type": "int" },
+        { "name": "hourly_velocity", "type": "float" },
+        { "name": "substitute_sku_ids", "list_of": "str" },
+        { "name": "image_slug", "type": "str" }
+      ]
+    },
+    {
+      "name": "CausalLink",
+      "fields": [
+        { "name": "trigger_sku_id", "type": "str" },
+        { "name": "dependent_sku_id", "type": "str" },
+        { "name": "drop_probability", "type": "float" },
+        { "name": "rationale", "type": "str" }
+      ]
+    },
+    {
+      "name": "CatalogContract",
+      "fields": [
+        { "name": "store_id", "type": "str" },
+        { "name": "store_name", "type": "str" },
+        { "name": "currency", "type": "str" },
+        { "name": "reconciliation_window_seconds", "type": "int" },
+        { "name": "low_confidence_threshold", "type": "float" },
+        { "name": "products", "list_of": "ProductSpec" },
+        { "name": "causal_links", "list_of": "CausalLink" }
+      ]
+    },
+    {
+      "name": "SkuInventoryState",
+      "fields": [
+        { "name": "scenario_id", "ref": "ScenarioId" },
+        { "name": "sku_id", "type": "str" },
+        { "name": "erp_stock", "type": "int", "ge": 0 },
+        { "name": "accounting_stock", "type": "int", "ge": 0 },
+        { "name": "observed_shelf_stock", "type": "int", "ge": 0 },
+        { "name": "pending_removals", "type": "int", "ge": 0 },
+        { "name": "active_reservations", "type": "int", "ge": 0 },
+        { "name": "available_online", "type": "int", "ge": 0 },
+        { "name": "estimated_cart_stock", "type": "float", "ge": 0.0 },
+        { "name": "stockout_probability", "type": "float", "ge": 0.0, "le": 1.0 },
+        { "name": "updated_at_ms", "type": "int" }
+      ]
+    },
+    {
+      "name": "RestockTask",
+      "fields": [
+        { "name": "task_id", "type": "str" },
+        { "name": "scenario_id", "ref": "ScenarioId" },
+        { "name": "sku_id", "type": "str" },
+        { "name": "product_name", "type": "str" },
+        { "name": "bay_id", "type": "str" },
+        { "name": "aisle", "type": "str" },
+        { "name": "camera_id", "type": "str" },
+        { "name": "priority_rank", "type": "int" },
+        { "name": "urgency", "ref": "UrgencyLevel" },
+        { "name": "units_to_restock", "type": "int" },
+        { "name": "observed_shelf_stock", "type": "int" },
+        { "name": "estimated_cart_stock", "type": "float" },
+        { "name": "stockout_probability", "type": "float" },
+        { "name": "direct_loss_clp", "type": "int" },
+        { "name": "cascade_loss_clp", "type": "int" },
+        { "name": "total_cbar_clp", "type": "int" },
+        { "name": "affected_companion_skus", "list_of": "str" },
+        { "name": "aisle_distance_m", "type": "float" },
+        { "name": "transport_weight", "type": "float" }
+      ]
+    },
+    {
+      "name": "ReconciliationAlert",
+      "fields": [
+        { "name": "alert_id", "type": "str" },
+        { "name": "scenario_id", "ref": "ScenarioId" },
+        { "name": "sku_id", "type": "str" },
+        { "name": "product_name", "type": "str" },
+        { "name": "bay_id", "type": "str" },
+        { "name": "alert_kind", "ref": "AlertKind" },
+        { "name": "status", "ref": "AlertStatus" },
+        { "name": "quantity", "type": "int" },
+        { "name": "confidence", "type": "float" },
+        { "name": "message", "type": "str" },
+        { "name": "created_at_ms", "type": "int" },
+        { "name": "resolved_at_ms", "type": "int", "nullable": true, "has_default": true, "default": null },
+        { "name": "resolution_note", "type": "str", "nullable": true, "has_default": true, "default": null }
+      ]
+    },
+    {
+      "name": "ABMetrics",
+      "fields": [
+        { "name": "scenario_id", "ref": "ScenarioId" },
+        { "name": "erp_blind_stockouts", "type": "int" },
+        { "name": "erp_lost_revenue_clp", "type": "int" },
+        { "name": "goodstock_rescued_sales", "type": "int" },
+        { "name": "goodstock_rescued_revenue_clp", "type": "int" },
+        { "name": "prevented_online_oversells", "type": "int" },
+        { "name": "completed_restocks", "type": "int" },
+        { "name": "engine_latency_ms", "type": "float" }
+      ]
+    },
+    {
+      "name": "RescueOffer",
+      "fields": [
+        { "name": "original_sku_id", "type": "str" },
+        { "name": "substitute_sku_id", "type": "str" },
+        { "name": "substitute_name", "type": "str" },
+        { "name": "original_price_clp", "type": "int" },
+        { "name": "discounted_price_clp", "type": "int" },
+        { "name": "discount_pct", "type": "int" },
+        { "name": "reason", "type": "str" },
+        { "name": "source", "ref": "RescueSource" },
+        { "name": "latency_ms", "type": "float" }
+      ]
+    },
+    {
+      "name": "StoreEventPayload",
+      "fields": [
+        { "name": "event_id", "type": "str" },
+        { "name": "scenario_id", "ref": "ScenarioId" },
+        { "name": "sku_id", "type": "str" },
+        { "name": "event_type", "ref": "EventType" },
+        { "name": "quantity", "type": "int", "ge": 1 },
+        { "name": "confidence", "type": "float", "ge": 0.0, "le": 1.0, "has_default": true, "default": 1.0, "client_optional": true },
+        { "name": "camera_id", "type": "str", "nullable": true, "has_default": true, "default": null, "client_optional": true },
+        { "name": "reservation_id", "type": "str", "nullable": true, "has_default": true, "default": null, "client_optional": true },
+        { "name": "timestamp_ms", "type": "int", "nullable": true, "has_default": true, "default": null, "client_optional": true }
+      ]
+    },
+    {
+      "name": "CartLineItem",
+      "fields": [
+        { "name": "sku_id", "type": "str" },
+        { "name": "quantity", "type": "int", "ge": 1 }
+      ]
+    },
+    {
+      "name": "CheckoutRequest",
+      "fields": [
+        { "name": "scenario_id", "ref": "ScenarioId" },
+        { "name": "items", "list_of": "CartLineItem" }
+      ]
+    },
+    {
+      "name": "CheckoutLineResult",
+      "fields": [
+        { "name": "sku_id", "type": "str" },
+        { "name": "requested_qty", "type": "int" },
+        { "name": "reserved_qty", "type": "int" },
+        { "name": "status", "inline_enum": ["RESERVED", "RESCUE_OFFERED", "OUT_OF_STOCK"] },
+        { "name": "rescue_offer", "ref": "RescueOffer", "nullable": true, "has_default": true, "default": null }
+      ]
+    },
+    {
+      "name": "CheckoutResponse",
+      "fields": [
+        { "name": "order_id", "type": "str" },
+        { "name": "scenario_id", "ref": "ScenarioId" },
+        { "name": "approved", "type": "bool" },
+        { "name": "results", "list_of": "CheckoutLineResult" },
+        { "name": "inventory_seq", "type": "int" }
+      ]
+    },
+    {
+      "name": "AcceptSubstituteRequest",
+      "fields": [
+        { "name": "scenario_id", "ref": "ScenarioId" },
+        { "name": "order_id", "type": "str" },
+        { "name": "original_sku_id", "type": "str" },
+        { "name": "substitute_sku_id", "type": "str" },
+        { "name": "quantity", "type": "int", "ge": 1 },
+        { "name": "discounted_price_clp", "type": "int", "ge": 0 }
+      ]
+    },
+    {
+      "name": "AlertReviewRequest",
+      "fields": [
+        { "name": "scenario_id", "ref": "ScenarioId" },
+        { "name": "action", "ref": "HumanResolutionAction" },
+        { "name": "note", "type": "str", "has_default": true, "default": "", "client_optional": true }
+      ]
+    },
+    {
+      "name": "RestockCompleteRequest",
+      "fields": [
+        { "name": "scenario_id", "ref": "ScenarioId" },
+        { "name": "quantity", "type": "int", "nullable": true, "has_default": true, "default": null, "client_optional": true }
+      ]
+    },
+    {
+      "name": "WsInboundTelemetry",
+      "fields": [
+        { "name": "kind", "inline_enum": ["INGEST_EVENT", "PING", "REQUEST_SNAPSHOT"] },
+        { "name": "scenario_id", "ref": "ScenarioId" },
+        { "name": "last_seq", "type": "int", "has_default": true, "default": 0, "client_optional": true },
+        { "name": "event", "ref": "StoreEventPayload", "nullable": true, "has_default": true, "default": null, "client_optional": true }
+      ]
+    },
+    {
+      "name": "WsEnvelope",
+      "fields": [
+        { "name": "frame_type", "ref": "WsFrameType" },
+        { "name": "scenario_id", "ref": "ScenarioId" },
+        { "name": "seq", "type": "int" },
+        { "name": "sent_at_ms", "type": "int" },
+        { "name": "inventory", "list_of": "SkuInventoryState" },
+        { "name": "tasks", "list_of": "RestockTask" },
+        { "name": "alerts", "list_of": "ReconciliationAlert" },
+        { "name": "metrics", "ref": "ABMetrics" },
+        { "name": "ack_event_id", "type": "str", "nullable": true, "has_default": true, "default": null }
+      ]
+    }
+  ]
+}
