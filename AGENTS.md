@@ -26,8 +26,12 @@ Meta-monorepo for **GoodStock** (`Unnamed-Team`), coordinating the Python backen
    - In `core/`: `uv run mypy --strict src` and `uv run pytest` must pass.
    - In `web/`: `pnpm exec tsc --noEmit` and `pnpm build` must pass.
 
-4. **Contract-Driven Development**:
-   - Consume generated types from `core/src/gen/` and `web/src/gen/`. Never duplicate backend DTOs manually in `web/`.
+4. **Contract-Driven Development (`DB -> Backend -> OpenAPI -> Frontend`)**:
+   - Follow this mandatory implementation priority and sequence for every feature or schema change:
+     1. **DB (`core/src/storage/` & domain state)**: persistence tables, migrations, atomic transactions, and RAM mirrors first.
+     2. **Backend (`core/src/domain/`, `core/src/engine/`, `core/src/api/`)**: domain logic, FastAPI endpoints, error contracts, and WS payload models second.
+     3. **OpenAPI (`just sync-contracts` -> `contracts/openapi.json` -> `web/src/gen/openapi.d.ts`)**: regenerate and verify the canonical OpenAPI schema and TypeScript definitions third.
+     4. **Frontend (`web/src/services/`, stores, hooks, components)**: consume generated types exclusively from `web/src/gen/openapi.d.ts` (`ApiSchemas` / `paths`) fourth — never manually duplicate backend DTOs in `web/`.
 
 ---
 

@@ -15,8 +15,14 @@
     "ORDER_DELIVERED",
     "ORDER_CANCELLED",
     "RESTOCK_COMPLETED",
+    "SHELF_REPLENISH",
     "HUMAN_ADJUSTMENT",
     "PHANTOM_INJECTED"
+  ],
+  "assignment_statuses": [
+    "IDLE",
+    "DISPATCHED",
+    "RESTOCKING"
   ],
   "alert_statuses": [
     "PENDING_REVIEW",
@@ -84,6 +90,10 @@
     {
       "name": "RescueSource",
       "source_key": "rescue_sources"
+    },
+    {
+      "name": "AssignmentStatus",
+      "source_key": "assignment_statuses"
     }
   ],
   "envelopes": {
@@ -135,6 +145,10 @@
         "origin": "store_associate",
         "delta_direction": "replenish_observed_shelf"
       },
+      "SHELF_REPLENISH": {
+        "origin": "vision_or_simulator",
+        "delta_direction": "increment_observed_shelf_from_backroom"
+      },
       "HUMAN_ADJUSTMENT": {
         "origin": "store_supervisor",
         "delta_direction": "reconcile_accounting_stock"
@@ -148,48 +162,111 @@
   "rest_endpoints": [
     {
       "method": "GET",
-      "path": "/api/state",
-      "response_model": "WsEnvelope"
+      "path": "/api/health",
+      "response_model": "HealthResponse"
     },
     {
       "method": "GET",
-      "path": "/api/catalog",
-      "response_model": "CatalogContract"
+      "path": "/api/products",
+      "response_model": "ProductSpec[]"
     },
     {
       "method": "GET",
-      "path": "/api/anchors",
+      "path": "/api/inventory",
+      "response_model": "SkuInventoryState[]"
+    },
+    {
+      "method": "GET",
+      "path": "/api/tasks",
+      "response_model": "RestockTask[]"
+    },
+    {
+      "method": "GET",
+      "path": "/api/alerts",
+      "response_model": "ReconciliationAlert[]"
+    },
+    {
+      "method": "GET",
+      "path": "/api/metrics",
+      "response_model": "ABMetrics"
+    },
+    {
+      "method": "GET",
+      "path": "/api/scene/anchors",
       "response_model": "StoreAnchorsContract"
     },
     {
       "method": "POST",
       "path": "/api/events",
       "request_model": "StoreEventPayload",
-      "response_model": "WsEnvelope"
+      "response_model": "EventIngestResponse"
     },
     {
       "method": "POST",
-      "path": "/api/checkout",
+      "path": "/api/orders/checkout",
       "request_model": "CheckoutRequest",
       "response_model": "CheckoutResponse"
     },
     {
       "method": "POST",
-      "path": "/api/orders/accept-substitute",
+      "path": "/api/orders/substitute",
       "request_model": "AcceptSubstituteRequest",
-      "response_model": "CheckoutResponse"
+      "response_model": "AcceptSubstituteResponse"
     },
     {
       "method": "POST",
       "path": "/api/alerts/{alert_id}/review",
       "request_model": "AlertReviewRequest",
-      "response_model": "WsEnvelope"
+      "response_model": "ReconciliationAlert"
     },
     {
       "method": "POST",
-      "path": "/api/tasks/{task_id}/complete",
-      "request_model": "RestockCompleteRequest",
-      "response_model": "WsEnvelope"
+      "path": "/api/tasks/{sku_id}/dispatch",
+      "request_model": "RestockDispatchRequest",
+      "response_model": "RestockDispatchResponse"
+    },
+    {
+      "method": "POST",
+      "path": "/api/tasks/{sku_id}/cancel-dispatch",
+      "request_model": "RestockDispatchRequest",
+      "response_model": "RestockDispatchResponse"
+    },
+    {
+      "method": "POST",
+      "path": "/api/scenarios/{scenario_id}/reset",
+      "response_model": "ScenarioResetResponse"
+    },
+    {
+      "method": "POST",
+      "path": "/api/scenarios/{scenario_id}/simulate-rush",
+      "response_model": "RushSimulationResponse"
+    },
+    {
+      "method": "GET",
+      "path": "/api/metrics/history",
+      "response_model": "MetricsHistoryPoint[]"
+    },
+    {
+      "method": "GET",
+      "path": "/api/settings",
+      "response_model": "StoreSettings"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/settings",
+      "request_model": "UpdateStoreSettingsRequest",
+      "response_model": "StoreSettings"
+    },
+    {
+      "method": "GET",
+      "path": "/api/session",
+      "response_model": "OperatorSession"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/session",
+      "request_model": "UpdateSessionRequest",
+      "response_model": "OperatorSession"
     }
   ],
   "models": [
@@ -293,6 +370,7 @@
         { "name": "accounting_stock", "type": "int", "ge": 0 },
         { "name": "observed_shelf_stock", "type": "int", "ge": 0 },
         { "name": "pending_removals", "type": "int", "ge": 0 },
+        { "name": "backroom_stock", "type": "int", "ge": 0, "has_default": true, "default": 0 },
         { "name": "active_reservations", "type": "int", "ge": 0 },
         { "name": "available_online", "type": "int", "ge": 0 },
         { "name": "estimated_cart_stock", "type": "float", "ge": 0.0 },
@@ -314,6 +392,12 @@
         { "name": "urgency", "ref": "UrgencyLevel" },
         { "name": "units_to_restock", "type": "int" },
         { "name": "observed_shelf_stock", "type": "int" },
+        { "name": "shelf_capacity", "type": "int" },
+        { "name": "backroom_stock", "type": "int", "has_default": true, "default": 0 },
+        { "name": "pending_removals", "type": "int", "has_default": true, "default": 0 },
+        { "name": "store_total_stock", "type": "int", "has_default": true, "default": 0 },
+        { "name": "assignment_status", "ref": "AssignmentStatus", "has_default": true, "default": "IDLE" },
+        { "name": "dispatched_at_ms", "type": "int", "nullable": true, "has_default": true, "default": null },
         { "name": "estimated_cart_stock", "type": "float" },
         { "name": "stockout_probability", "type": "float" },
         { "name": "direct_loss_clp", "type": "int" },
@@ -437,10 +521,18 @@
       ]
     },
     {
-      "name": "RestockCompleteRequest",
+      "name": "RestockDispatchRequest",
+      "fields": [
+        { "name": "scenario_id", "ref": "ScenarioId" }
+      ]
+    },
+    {
+      "name": "RestockDispatchResponse",
       "fields": [
         { "name": "scenario_id", "ref": "ScenarioId" },
-        { "name": "quantity", "type": "int", "nullable": true, "has_default": true, "default": null, "client_optional": true }
+        { "name": "sku_id", "type": "str" },
+        { "name": "assignment_status", "ref": "AssignmentStatus" },
+        { "name": "seq", "type": "int" }
       ]
     },
     {

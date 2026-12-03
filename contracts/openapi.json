@@ -2,13 +2,25 @@
   "openapi": "3.1.0",
   "info": {
     "title": "GoodStock API",
+    "summary": "operational_inventory_and_causal_restock_api",
+    "description": "protocol=REST/JSON; ws_endpoint=/ws/{scenario_id}; ws_encoding=msgpack; extra_fields=forbid",
     "version": "1.0.0"
   },
+  "servers": [
+    {
+      "url": "/",
+      "description": "active_origin"
+    }
+  ],
   "paths": {
     "/api/health": {
       "get": {
-        "summary": "Get Health",
-        "operationId": "get_health_api_health_get",
+        "tags": [
+          "system"
+        ],
+        "summary": "get_service_health",
+        "description": "read_only; returns active scenarios and server uptime_ms",
+        "operationId": "get_health",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -25,22 +37,23 @@
     },
     "/api/products": {
       "get": {
-        "summary": "Get Products",
-        "operationId": "get_products_api_products_get",
+        "tags": [
+          "inventory"
+        ],
+        "summary": "list_catalog_products",
+        "description": "read_only; returns static ProductSpec catalog entries",
+        "operationId": "list_products",
         "parameters": [
           {
             "name": "scenario_id",
             "in": "query",
             "required": false,
             "schema": {
-              "enum": [
-                "sim_lider",
-                "live_camera"
-              ],
-              "type": "string",
-              "default": "sim_lider",
-              "title": "Scenario Id"
-            }
+              "$ref": "#/components/schemas/ScenarioId",
+              "description": "enum:ScenarioId; target_store_scenario",
+              "default": "sim_lider"
+            },
+            "description": "enum:ScenarioId; target_store_scenario"
           }
         ],
         "responses": {
@@ -53,7 +66,7 @@
                   "items": {
                     "$ref": "#/components/schemas/ProductSpec"
                   },
-                  "title": "Response Get Products Api Products Get"
+                  "title": "Response List Products"
                 }
               }
             }
@@ -73,22 +86,23 @@
     },
     "/api/inventory": {
       "get": {
-        "summary": "Get Inventory",
-        "operationId": "get_inventory_api_inventory_get",
+        "tags": [
+          "inventory"
+        ],
+        "summary": "list_sku_inventory_states",
+        "description": "read_only; returns SkuInventoryState list for scenario_id",
+        "operationId": "list_inventory",
         "parameters": [
           {
             "name": "scenario_id",
             "in": "query",
             "required": false,
             "schema": {
-              "enum": [
-                "sim_lider",
-                "live_camera"
-              ],
-              "type": "string",
-              "default": "sim_lider",
-              "title": "Scenario Id"
-            }
+              "$ref": "#/components/schemas/ScenarioId",
+              "description": "enum:ScenarioId; target_store_scenario",
+              "default": "sim_lider"
+            },
+            "description": "enum:ScenarioId; target_store_scenario"
           }
         ],
         "responses": {
@@ -101,7 +115,17 @@
                   "items": {
                     "$ref": "#/components/schemas/SkuInventoryState"
                   },
-                  "title": "Response Get Inventory Api Inventory Get"
+                  "title": "Response List Inventory"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error_code:SCENARIO_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -121,22 +145,23 @@
     },
     "/api/tasks": {
       "get": {
-        "summary": "Get Tasks",
-        "operationId": "get_tasks_api_tasks_get",
+        "tags": [
+          "restock"
+        ],
+        "summary": "list_ranked_restock_tasks",
+        "description": "read_only; returns Sinkhorn/Bellman ranked tasks (full shelves ranked last)",
+        "operationId": "list_restock_tasks",
         "parameters": [
           {
             "name": "scenario_id",
             "in": "query",
             "required": false,
             "schema": {
-              "enum": [
-                "sim_lider",
-                "live_camera"
-              ],
-              "type": "string",
-              "default": "sim_lider",
-              "title": "Scenario Id"
-            }
+              "$ref": "#/components/schemas/ScenarioId",
+              "description": "enum:ScenarioId; target_store_scenario",
+              "default": "sim_lider"
+            },
+            "description": "enum:ScenarioId; target_store_scenario"
           }
         ],
         "responses": {
@@ -149,7 +174,7 @@
                   "items": {
                     "$ref": "#/components/schemas/RestockTask"
                   },
-                  "title": "Response Get Tasks Api Tasks Get"
+                  "title": "Response List Restock Tasks"
                 }
               }
             }
@@ -169,22 +194,23 @@
     },
     "/api/alerts": {
       "get": {
-        "summary": "Get Alerts",
-        "operationId": "get_alerts_api_alerts_get",
+        "tags": [
+          "alerts"
+        ],
+        "summary": "list_reconciliation_alerts",
+        "description": "read_only; returns reconciliation alerts ordered newest first",
+        "operationId": "list_reconciliation_alerts",
         "parameters": [
           {
             "name": "scenario_id",
             "in": "query",
             "required": false,
             "schema": {
-              "enum": [
-                "sim_lider",
-                "live_camera"
-              ],
-              "type": "string",
-              "default": "sim_lider",
-              "title": "Scenario Id"
-            }
+              "$ref": "#/components/schemas/ScenarioId",
+              "description": "enum:ScenarioId; target_store_scenario",
+              "default": "sim_lider"
+            },
+            "description": "enum:ScenarioId; target_store_scenario"
           }
         ],
         "responses": {
@@ -197,7 +223,17 @@
                   "items": {
                     "$ref": "#/components/schemas/ReconciliationAlert"
                   },
-                  "title": "Response Get Alerts Api Alerts Get"
+                  "title": "Response List Reconciliation Alerts"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error_code:SCENARIO_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -217,22 +253,23 @@
     },
     "/api/metrics": {
       "get": {
-        "summary": "Get Metrics",
-        "operationId": "get_metrics_api_metrics_get",
+        "tags": [
+          "inventory"
+        ],
+        "summary": "get_scenario_ab_metrics",
+        "description": "read_only; returns ERP vs GoodStock aggregate KPI counters",
+        "operationId": "get_ab_metrics",
         "parameters": [
           {
             "name": "scenario_id",
             "in": "query",
             "required": false,
             "schema": {
-              "enum": [
-                "sim_lider",
-                "live_camera"
-              ],
-              "type": "string",
-              "default": "sim_lider",
-              "title": "Scenario Id"
-            }
+              "$ref": "#/components/schemas/ScenarioId",
+              "description": "enum:ScenarioId; target_store_scenario",
+              "default": "sim_lider"
+            },
+            "description": "enum:ScenarioId; target_store_scenario"
           }
         ],
         "responses": {
@@ -242,6 +279,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ABMetrics"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error_code:SCENARIO_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -261,8 +308,12 @@
     },
     "/api/scene/anchors": {
       "get": {
-        "summary": "Get Scene Anchors",
-        "operationId": "get_scene_anchors_api_scene_anchors_get",
+        "tags": [
+          "system"
+        ],
+        "summary": "get_3d_scene_anchors",
+        "description": "read_only; returns backroom_origin, camera anchors, bays, and waypoints",
+        "operationId": "get_scene_anchors",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -279,8 +330,12 @@
     },
     "/api/events": {
       "post": {
-        "summary": "Ingest Event",
-        "operationId": "ingest_event_api_events_post",
+        "tags": [
+          "inventory"
+        ],
+        "summary": "ingest_store_inventory_event",
+        "description": "mutates:sqlite+ram; idempotent_on=event_id; side_effects=recompute_engine+ws_broadcast(INVENTORY_UPDATED)",
+        "operationId": "ingest_store_event",
         "requestBody": {
           "content": {
             "application/json": {
@@ -302,12 +357,22 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "404": {
+            "description": "error_code:SCENARIO_NOT_FOUND|SKU_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "error_code:INVALID_STATE_TRANSITION|VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -317,8 +382,12 @@
     },
     "/api/orders/checkout": {
       "post": {
-        "summary": "Checkout Order",
-        "operationId": "checkout_order_api_orders_checkout_post",
+        "tags": [
+          "orders"
+        ],
+        "summary": "reserve_cart_or_offer_substitute",
+        "description": "mutates:reservations+metrics; idempotency_header=Idempotency-Key; side_effects=recompute_engine+ws_broadcast(INVENTORY_UPDATED)",
+        "operationId": "checkout_order",
         "parameters": [
           {
             "name": "Idempotency-Key",
@@ -333,8 +402,10 @@
                   "type": "null"
                 }
               ],
+              "description": "idempotency:optional_client_order_key",
               "title": "Idempotency-Key"
-            }
+            },
+            "description": "idempotency:optional_client_order_key"
           }
         ],
         "requestBody": {
@@ -358,12 +429,22 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "404": {
+            "description": "error_code:SCENARIO_NOT_FOUND|SKU_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "error_code:INVALID_STATE_TRANSITION|VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -373,8 +454,12 @@
     },
     "/api/orders/substitute": {
       "post": {
-        "summary": "Accept Substitute",
-        "operationId": "accept_substitute_api_orders_substitute_post",
+        "tags": [
+          "orders"
+        ],
+        "summary": "accept_checkout_rescue_substitute",
+        "description": "mutates:reservations+rescued_metrics; idempotent_on=order_id+substitute_sku_id; side_effects=recompute_engine+ws_broadcast(INVENTORY_UPDATED)",
+        "operationId": "accept_order_substitute",
         "requestBody": {
           "content": {
             "application/json": {
@@ -396,12 +481,22 @@
               }
             }
           },
-          "422": {
-            "description": "Validation Error",
+          "404": {
+            "description": "error_code:SCENARIO_NOT_FOUND|SKU_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "error_code:INVALID_STATE_TRANSITION|VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -411,8 +506,12 @@
     },
     "/api/alerts/{alert_id}/review": {
       "post": {
-        "summary": "Review Alert",
-        "operationId": "review_alert_api_alerts__alert_id__review_post",
+        "tags": [
+          "alerts"
+        ],
+        "summary": "resolve_reconciliation_alert",
+        "description": "mutates:alert_status+inventory_state; side_effects=recompute_engine+ws_broadcast(ALERT_UPDATED)",
+        "operationId": "review_reconciliation_alert",
         "parameters": [
           {
             "name": "alert_id",
@@ -420,8 +519,11 @@
             "required": true,
             "schema": {
               "type": "string",
+              "minLength": 1,
+              "description": "ref:ReconciliationAlert.alert_id",
               "title": "Alert Id"
-            }
+            },
+            "description": "ref:ReconciliationAlert.alert_id"
           }
         ],
         "requestBody": {
@@ -445,6 +547,92 @@
               }
             }
           },
+          "404": {
+            "description": "error_code:ALERT_NOT_FOUND|SCENARIO_NOT_FOUND|SKU_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "error_code:ALERT_ALREADY_RESOLVED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "error_code:INVALID_STATE_TRANSITION|VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/tasks/{sku_id}/dispatch": {
+      "post": {
+        "tags": [
+          "restock"
+        ],
+        "summary": "dispatch_restock_employee",
+        "description": "mutates:restock_assignments(IDLE->DISPATCHED); side_effects=ws_broadcast(INVENTORY_UPDATED)+async_restock_worker(sim_lider)",
+        "operationId": "dispatch_restock_task",
+        "parameters": [
+          {
+            "name": "sku_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "ref:ProductSpec.sku_id",
+              "title": "Sku Id"
+            },
+            "description": "ref:ProductSpec.sku_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RestockDispatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestockDispatchResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error_code:SCENARIO_NOT_FOUND|SKU_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation Error",
             "content": {
@@ -458,10 +646,14 @@
         }
       }
     },
-    "/api/tasks/{sku_id}/restock": {
+    "/api/tasks/{sku_id}/cancel-dispatch": {
       "post": {
-        "summary": "Complete Restock",
-        "operationId": "complete_restock_api_tasks__sku_id__restock_post",
+        "tags": [
+          "restock"
+        ],
+        "summary": "cancel_restock_dispatch",
+        "description": "mutates:restock_assignments(->IDLE)+cancels_active_worker; side_effects=recompute_engine+ws_broadcast(INVENTORY_UPDATED)",
+        "operationId": "cancel_restock_dispatch",
         "parameters": [
           {
             "name": "sku_id",
@@ -469,8 +661,11 @@
             "required": true,
             "schema": {
               "type": "string",
+              "minLength": 1,
+              "description": "ref:ProductSpec.sku_id",
               "title": "Sku Id"
-            }
+            },
+            "description": "ref:ProductSpec.sku_id"
           }
         ],
         "requestBody": {
@@ -478,7 +673,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RestockCompleteRequest"
+                "$ref": "#/components/schemas/RestockDispatchRequest"
               }
             }
           }
@@ -489,7 +684,17 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EventIngestResponse"
+                  "$ref": "#/components/schemas/RestockDispatchResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error_code:SCENARIO_NOT_FOUND|SKU_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -509,21 +714,22 @@
     },
     "/api/scenarios/{scenario_id}/reset": {
       "post": {
-        "summary": "Reset Scenario",
-        "operationId": "reset_scenario_api_scenarios__scenario_id__reset_post",
+        "tags": [
+          "scenarios"
+        ],
+        "summary": "reset_scenario_state",
+        "description": "mutates:truncates_scenario_tables+reseeds_catalog; side_effects=cancels_workers+recompute_engine+ws_broadcast(SCENARIO_RESET)",
+        "operationId": "reset_scenario",
         "parameters": [
           {
             "name": "scenario_id",
             "in": "path",
             "required": true,
             "schema": {
-              "enum": [
-                "sim_lider",
-                "live_camera"
-              ],
-              "type": "string",
-              "title": "Scenario Id"
-            }
+              "$ref": "#/components/schemas/ScenarioId",
+              "description": "enum:ScenarioId; target_store_scenario"
+            },
+            "description": "enum:ScenarioId; target_store_scenario"
           }
         ],
         "responses": {
@@ -533,6 +739,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ScenarioResetResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error_code:SCENARIO_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -552,21 +768,22 @@
     },
     "/api/scenarios/{scenario_id}/simulate-rush": {
       "post": {
-        "summary": "Simulate Rush",
-        "operationId": "simulate_rush_api_scenarios__scenario_id__simulate_rush_post",
+        "tags": [
+          "scenarios"
+        ],
+        "summary": "simulate_rush_hour_burst",
+        "description": "mutates:ingests_synthetic_shelf_removals; side_effects=recompute_engine+ws_broadcast(INVENTORY_UPDATED)",
+        "operationId": "simulate_rush_scenario",
         "parameters": [
           {
             "name": "scenario_id",
             "in": "path",
             "required": true,
             "schema": {
-              "enum": [
-                "sim_lider",
-                "live_camera"
-              ],
-              "type": "string",
-              "title": "Scenario Id"
-            }
+              "$ref": "#/components/schemas/ScenarioId",
+              "description": "enum:ScenarioId; target_store_scenario"
+            },
+            "description": "enum:ScenarioId; target_store_scenario"
           }
         ],
         "responses": {
@@ -576,6 +793,242 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RushSimulationResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error_code:SCENARIO_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/metrics/history": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "list_metrics_timeseries",
+        "description": "read_only; returns up to 60 recent KPI and CBaR snapshots",
+        "operationId": "list_metrics_history",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ScenarioId",
+              "description": "enum:ScenarioId; target_store_scenario",
+              "default": "sim_lider"
+            },
+            "description": "enum:ScenarioId; target_store_scenario"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MetricsHistoryPoint"
+                  },
+                  "title": "Response List Metrics History"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error_code:SCENARIO_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "get_scenario_settings",
+        "description": "read_only; returns active reconciliation thresholds and sim flag",
+        "operationId": "get_store_settings",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ScenarioId",
+              "description": "enum:ScenarioId; target_store_scenario",
+              "default": "sim_lider"
+            },
+            "description": "enum:ScenarioId; target_store_scenario"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreSettings"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error_code:SCENARIO_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "update_scenario_settings",
+        "description": "mutates:sqlite+ram; persists reconciliation thresholds and sim flag",
+        "operationId": "update_store_settings",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStoreSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreSettings"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error_code:SCENARIO_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/session": {
+      "get": {
+        "tags": [
+          "session"
+        ],
+        "summary": "get_operator_session",
+        "description": "read_only; returns persisted active operator name, role, and branch",
+        "operationId": "get_operator_session",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperatorSession"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "session"
+        ],
+        "summary": "update_operator_session",
+        "description": "mutates:sqlite+ram; updates operator name, role, branch, and active flag",
+        "operationId": "update_operator_session",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSessionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperatorSession"
                 }
               }
             }
@@ -599,35 +1052,43 @@
       "ABMetrics": {
         "properties": {
           "scenario_id": {
-            "$ref": "#/components/schemas/ScenarioId"
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId"
           },
           "erp_blind_stockouts": {
             "type": "integer",
-            "title": "Erp Blind Stockouts"
+            "title": "Erp Blind Stockouts",
+            "description": "count:blind_stockout_incidents"
           },
           "erp_lost_revenue_clp": {
             "type": "integer",
-            "title": "Erp Lost Revenue Clp"
+            "title": "Erp Lost Revenue Clp",
+            "description": "unit:CLP; unprevented_erp_loss"
           },
           "goodstock_rescued_sales": {
             "type": "integer",
-            "title": "Goodstock Rescued Sales"
+            "title": "Goodstock Rescued Sales",
+            "description": "count:rescued_checkouts"
           },
           "goodstock_rescued_revenue_clp": {
             "type": "integer",
-            "title": "Goodstock Rescued Revenue Clp"
+            "title": "Goodstock Rescued Revenue Clp",
+            "description": "unit:CLP; preserved_revenue"
           },
           "prevented_online_oversells": {
             "type": "integer",
-            "title": "Prevented Online Oversells"
+            "title": "Prevented Online Oversells",
+            "description": "count:blocked_oversells"
           },
           "completed_restocks": {
             "type": "integer",
-            "title": "Completed Restocks"
+            "title": "Completed Restocks",
+            "description": "count:full_shelf_replenishments"
           },
           "engine_latency_ms": {
             "type": "number",
-            "title": "Engine Latency Ms"
+            "title": "Engine Latency Ms",
+            "description": "unit:ms; optimizer_tick_latency"
           }
         },
         "additionalProperties": false,
@@ -642,34 +1103,41 @@
           "completed_restocks",
           "engine_latency_ms"
         ],
-        "title": "ABMetrics"
+        "title": "ABMetrics",
+        "description": "contract:ABMetrics"
       },
       "AcceptSubstituteRequest": {
         "properties": {
           "scenario_id": {
-            "$ref": "#/components/schemas/ScenarioId"
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId"
           },
           "order_id": {
             "type": "string",
-            "title": "Order Id"
+            "title": "Order Id",
+            "description": "id:order_identifier"
           },
           "original_sku_id": {
             "type": "string",
-            "title": "Original Sku Id"
+            "title": "Original Sku Id",
+            "description": "ref:ProductSpec.sku_id; out_of_stock_sku"
           },
           "substitute_sku_id": {
             "type": "string",
-            "title": "Substitute Sku Id"
+            "title": "Substitute Sku Id",
+            "description": "ref:ProductSpec.sku_id; proposed_substitute"
           },
           "quantity": {
             "type": "integer",
             "minimum": 1.0,
-            "title": "Quantity"
+            "title": "Quantity",
+            "description": "unit:units; event_or_line_quantity"
           },
           "discounted_price_clp": {
             "type": "integer",
             "minimum": 0.0,
-            "title": "Discounted Price Clp"
+            "title": "Discounted Price Clp",
+            "description": "unit:CLP; discounted_unit_price"
           }
         },
         "additionalProperties": false,
@@ -682,32 +1150,42 @@
           "quantity",
           "discounted_price_clp"
         ],
-        "title": "AcceptSubstituteRequest"
+        "title": "AcceptSubstituteRequest",
+        "description": "contract:AcceptSubstituteRequest"
       },
       "AcceptSubstituteResponse": {
         "properties": {
           "order_id": {
             "type": "string",
-            "title": "Order Id"
+            "title": "Order Id",
+            "description": "id:order_identifier"
           },
           "scenario_id": {
-            "$ref": "#/components/schemas/ScenarioId"
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId"
           },
           "substitute_sku_id": {
             "type": "string",
-            "title": "Substitute Sku Id"
+            "title": "Substitute Sku Id",
+            "description": "ref:ProductSpec.sku_id"
           },
           "reserved_qty": {
             "type": "integer",
-            "title": "Reserved Qty"
+            "minimum": 1.0,
+            "title": "Reserved Qty",
+            "description": "unit:units; reserved_substitute_qty"
           },
           "saved_revenue_clp": {
             "type": "integer",
-            "title": "Saved Revenue Clp"
+            "minimum": 0.0,
+            "title": "Saved Revenue Clp",
+            "description": "unit:CLP; discounted_price*qty"
           },
           "seq": {
             "type": "integer",
-            "title": "Seq"
+            "minimum": 0.0,
+            "title": "Seq",
+            "description": "monotonic:scenario_sequence"
           }
         },
         "additionalProperties": false,
@@ -720,7 +1198,8 @@
           "saved_revenue_clp",
           "seq"
         ],
-        "title": "AcceptSubstituteResponse"
+        "title": "AcceptSubstituteResponse",
+        "description": "schema:substitute_reservation_result"
       },
       "AlertKind": {
         "type": "string",
@@ -733,14 +1212,17 @@
       "AlertReviewRequest": {
         "properties": {
           "scenario_id": {
-            "$ref": "#/components/schemas/ScenarioId"
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId"
           },
           "action": {
-            "$ref": "#/components/schemas/HumanResolutionAction"
+            "$ref": "#/components/schemas/HumanResolutionAction",
+            "description": "enum:HumanResolutionAction"
           },
           "note": {
             "type": "string",
             "title": "Note",
+            "description": "str:resolution_note",
             "default": ""
           }
         },
@@ -750,7 +1232,8 @@
           "scenario_id",
           "action"
         ],
-        "title": "AlertReviewRequest"
+        "title": "AlertReviewRequest",
+        "description": "contract:AlertReviewRequest"
       },
       "AlertStatus": {
         "type": "string",
@@ -761,23 +1244,75 @@
           "DISMISSED"
         ]
       },
+      "ApiErrorResponse": {
+        "properties": {
+          "error_code": {
+            "type": "string",
+            "title": "Error Code",
+            "description": "machine_code:GoodStockDomainError"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "detail:error_message"
+          },
+          "details": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Details",
+            "description": "kv:structured_error_context"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "error_code",
+          "message"
+        ],
+        "title": "ApiErrorResponse",
+        "description": "schema:domain_error_envelope"
+      },
+      "AssignmentStatus": {
+        "type": "string",
+        "enum": [
+          "IDLE",
+          "DISPATCHED",
+          "RESTOCKING"
+        ]
+      },
       "BackroomOrigin": {
         "properties": {
           "x": {
             "type": "number",
-            "title": "X"
+            "title": "X",
+            "description": "axis:X; unit:meters"
           },
           "y": {
             "type": "number",
-            "title": "Y"
+            "title": "Y",
+            "description": "axis:Y; unit:meters"
           },
           "z": {
             "type": "number",
-            "title": "Z"
+            "title": "Z",
+            "description": "axis:Z; unit:meters"
           },
           "label": {
             "type": "string",
-            "title": "Label"
+            "title": "Label",
+            "description": "token:display_label"
           }
         },
         "additionalProperties": false,
@@ -788,44 +1323,53 @@
           "z",
           "label"
         ],
-        "title": "BackroomOrigin"
+        "title": "BackroomOrigin",
+        "description": "contract:BackroomOrigin"
       },
       "BayAnchor": {
         "properties": {
           "bay_id": {
             "type": "string",
-            "title": "Bay Id"
+            "title": "Bay Id",
+            "description": "id:shelf_bay_identifier"
           },
           "aisle": {
             "type": "string",
-            "title": "Aisle"
+            "title": "Aisle",
+            "description": "loc:aisle_zone_label"
           },
           "camera_id": {
             "type": "string",
-            "title": "Camera Id"
+            "title": "Camera Id",
+            "description": "id:camera_sensor_id"
           },
           "sku_ids": {
             "items": {
               "type": "string"
             },
             "type": "array",
-            "title": "Sku Ids"
+            "title": "Sku Ids",
+            "description": "list:ProductSpec.sku_id"
           },
           "bounds_min": {
-            "$ref": "#/components/schemas/Vec3"
+            "$ref": "#/components/schemas/Vec3",
+            "description": "ref:Vec3; aabb_min"
           },
           "bounds_max": {
-            "$ref": "#/components/schemas/Vec3"
+            "$ref": "#/components/schemas/Vec3",
+            "description": "ref:Vec3; aabb_max"
           },
           "camera_focus": {
-            "$ref": "#/components/schemas/Vec3"
+            "$ref": "#/components/schemas/Vec3",
+            "description": "ref:Vec3; bay_focus_point"
           },
           "route_waypoints": {
             "items": {
               "$ref": "#/components/schemas/Vec3"
             },
             "type": "array",
-            "title": "Route Waypoints"
+            "title": "Route Waypoints",
+            "description": "list:Vec3; backroom_to_bay_path"
           }
         },
         "additionalProperties": false,
@@ -840,27 +1384,33 @@
           "camera_focus",
           "route_waypoints"
         ],
-        "title": "BayAnchor"
+        "title": "BayAnchor",
+        "description": "contract:BayAnchor"
       },
       "CameraAnchor": {
         "properties": {
           "camera_id": {
             "type": "string",
-            "title": "Camera Id"
+            "title": "Camera Id",
+            "description": "id:camera_sensor_id"
           },
           "label": {
             "type": "string",
-            "title": "Label"
+            "title": "Label",
+            "description": "token:display_label"
           },
           "position": {
-            "$ref": "#/components/schemas/Vec3"
+            "$ref": "#/components/schemas/Vec3",
+            "description": "ref:Vec3; world_coordinates"
           },
           "look_at": {
-            "$ref": "#/components/schemas/Vec3"
+            "$ref": "#/components/schemas/Vec3",
+            "description": "ref:Vec3; target_coordinates"
           },
           "reference_frame_url": {
             "type": "string",
-            "title": "Reference Frame Url"
+            "title": "Reference Frame Url",
+            "description": "uri:camera_reference_frame"
           }
         },
         "additionalProperties": false,
@@ -872,18 +1422,21 @@
           "look_at",
           "reference_frame_url"
         ],
-        "title": "CameraAnchor"
+        "title": "CameraAnchor",
+        "description": "contract:CameraAnchor"
       },
       "CartLineItem": {
         "properties": {
           "sku_id": {
             "type": "string",
-            "title": "Sku Id"
+            "title": "Sku Id",
+            "description": "id:catalog_sku_identifier"
           },
           "quantity": {
             "type": "integer",
             "minimum": 1.0,
-            "title": "Quantity"
+            "title": "Quantity",
+            "description": "unit:units; event_or_line_quantity"
           }
         },
         "additionalProperties": false,
@@ -892,21 +1445,117 @@
           "sku_id",
           "quantity"
         ],
-        "title": "CartLineItem"
+        "title": "CartLineItem",
+        "description": "contract:CartLineItem"
+      },
+      "CatalogContract": {
+        "additionalProperties": false,
+        "description": "contract:CatalogContract",
+        "properties": {
+          "store_id": {
+            "description": "id:store_identifier",
+            "title": "Store Id",
+            "type": "string"
+          },
+          "store_name": {
+            "description": "str:store_display_name",
+            "title": "Store Name",
+            "type": "string"
+          },
+          "currency": {
+            "description": "iso4217:CLP",
+            "title": "Currency",
+            "type": "string"
+          },
+          "reconciliation_window_seconds": {
+            "description": "unit:seconds; removal_expiration_window",
+            "title": "Reconciliation Window Seconds",
+            "type": "integer"
+          },
+          "low_confidence_threshold": {
+            "description": "prob:[0.0,1.0]; vision_review_cutoff",
+            "title": "Low Confidence Threshold",
+            "type": "number"
+          },
+          "products": {
+            "description": "list:ProductSpec",
+            "items": {
+              "$ref": "#/components/schemas/ProductSpec"
+            },
+            "title": "Products",
+            "type": "array"
+          },
+          "causal_links": {
+            "description": "list:CausalLink",
+            "items": {
+              "$ref": "#/components/schemas/CausalLink"
+            },
+            "title": "Causal Links",
+            "type": "array"
+          }
+        },
+        "required": [
+          "store_id",
+          "store_name",
+          "currency",
+          "reconciliation_window_seconds",
+          "low_confidence_threshold",
+          "products",
+          "causal_links"
+        ],
+        "title": "CatalogContract",
+        "type": "object"
+      },
+      "CausalLink": {
+        "additionalProperties": false,
+        "description": "contract:CausalLink",
+        "properties": {
+          "trigger_sku_id": {
+            "description": "ref:ProductSpec.sku_id; causal_trigger",
+            "title": "Trigger Sku Id",
+            "type": "string"
+          },
+          "dependent_sku_id": {
+            "description": "ref:ProductSpec.sku_id; causal_dependent",
+            "title": "Dependent Sku Id",
+            "type": "string"
+          },
+          "drop_probability": {
+            "description": "prob:[0.0,1.0]; conditional_basket_drop",
+            "title": "Drop Probability",
+            "type": "number"
+          },
+          "rationale": {
+            "description": "str:causal_rule_rationale",
+            "title": "Rationale",
+            "type": "string"
+          }
+        },
+        "required": [
+          "trigger_sku_id",
+          "dependent_sku_id",
+          "drop_probability",
+          "rationale"
+        ],
+        "title": "CausalLink",
+        "type": "object"
       },
       "CheckoutLineResult": {
         "properties": {
           "sku_id": {
             "type": "string",
-            "title": "Sku Id"
+            "title": "Sku Id",
+            "description": "id:catalog_sku_identifier"
           },
           "requested_qty": {
             "type": "integer",
-            "title": "Requested Qty"
+            "title": "Requested Qty",
+            "description": "unit:units; requested_line_qty"
           },
           "reserved_qty": {
             "type": "integer",
-            "title": "Reserved Qty"
+            "title": "Reserved Qty",
+            "description": "unit:units; reserved_line_qty"
           },
           "status": {
             "type": "string",
@@ -915,7 +1564,8 @@
               "RESCUE_OFFERED",
               "OUT_OF_STOCK"
             ],
-            "title": "Status"
+            "title": "Status",
+            "description": "enum:status_code"
           },
           "rescue_offer": {
             "anyOf": [
@@ -925,7 +1575,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "nullable; ref:RescueOffer"
           }
         },
         "additionalProperties": false,
@@ -936,19 +1587,22 @@
           "reserved_qty",
           "status"
         ],
-        "title": "CheckoutLineResult"
+        "title": "CheckoutLineResult",
+        "description": "contract:CheckoutLineResult"
       },
       "CheckoutRequest": {
         "properties": {
           "scenario_id": {
-            "$ref": "#/components/schemas/ScenarioId"
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId"
           },
           "items": {
             "items": {
               "$ref": "#/components/schemas/CartLineItem"
             },
             "type": "array",
-            "title": "Items"
+            "title": "Items",
+            "description": "list:CartLineItem"
           }
         },
         "additionalProperties": false,
@@ -957,31 +1611,37 @@
           "scenario_id",
           "items"
         ],
-        "title": "CheckoutRequest"
+        "title": "CheckoutRequest",
+        "description": "contract:CheckoutRequest"
       },
       "CheckoutResponse": {
         "properties": {
           "order_id": {
             "type": "string",
-            "title": "Order Id"
+            "title": "Order Id",
+            "description": "id:order_identifier"
           },
           "scenario_id": {
-            "$ref": "#/components/schemas/ScenarioId"
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId"
           },
           "approved": {
             "type": "boolean",
-            "title": "Approved"
+            "title": "Approved",
+            "description": "bool:all_items_reserved"
           },
           "results": {
             "items": {
               "$ref": "#/components/schemas/CheckoutLineResult"
             },
             "type": "array",
-            "title": "Results"
+            "title": "Results",
+            "description": "list:CheckoutLineResult"
           },
           "inventory_seq": {
             "type": "integer",
-            "title": "Inventory Seq"
+            "title": "Inventory Seq",
+            "description": "monotonic:scenario_sequence"
           }
         },
         "additionalProperties": false,
@@ -993,27 +1653,34 @@
           "results",
           "inventory_seq"
         ],
-        "title": "CheckoutResponse"
+        "title": "CheckoutResponse",
+        "description": "contract:CheckoutResponse"
       },
       "EventIngestResponse": {
         "properties": {
           "event_id": {
             "type": "string",
-            "title": "Event Id"
+            "title": "Event Id",
+            "description": "id:idempotent_event_key"
           },
           "deduplicated": {
             "type": "boolean",
-            "title": "Deduplicated"
+            "title": "Deduplicated",
+            "description": "bool:true_if_event_id_replayed"
           },
           "scenario_id": {
-            "$ref": "#/components/schemas/ScenarioId"
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId"
           },
           "seq": {
             "type": "integer",
-            "title": "Seq"
+            "minimum": 0.0,
+            "title": "Seq",
+            "description": "monotonic:scenario_sequence"
           },
           "state": {
-            "$ref": "#/components/schemas/SkuInventoryState"
+            "$ref": "#/components/schemas/SkuInventoryState",
+            "description": "ref:SkuInventoryState"
           },
           "generated_alert": {
             "anyOf": [
@@ -1023,7 +1690,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "nullable; ref:ReconciliationAlert"
           }
         },
         "additionalProperties": false,
@@ -1035,7 +1703,8 @@
           "seq",
           "state"
         ],
-        "title": "EventIngestResponse"
+        "title": "EventIngestResponse",
+        "description": "schema:event_ingest_result"
       },
       "EventType": {
         "type": "string",
@@ -1047,6 +1716,7 @@
           "ORDER_DELIVERED",
           "ORDER_CANCELLED",
           "RESTOCK_COMPLETED",
+          "SHELF_REPLENISH",
           "HUMAN_ADJUSTMENT",
           "PHANTOM_INJECTED"
         ]
@@ -1070,6 +1740,7 @@
             "type": "string",
             "const": "ok",
             "title": "Status",
+            "description": "const:ok",
             "default": "ok"
           },
           "scenarios": {
@@ -1077,11 +1748,14 @@
               "$ref": "#/components/schemas/ScenarioId"
             },
             "type": "array",
-            "title": "Scenarios"
+            "title": "Scenarios",
+            "description": "enum_list:active_scenario_ids"
           },
           "uptime_ms": {
             "type": "integer",
-            "title": "Uptime Ms"
+            "minimum": 0.0,
+            "title": "Uptime Ms",
+            "description": "unit:ms; monotonic_since_startup"
           }
         },
         "additionalProperties": false,
@@ -1090,7 +1764,8 @@
           "scenarios",
           "uptime_ms"
         ],
-        "title": "HealthResponse"
+        "title": "HealthResponse",
+        "description": "schema:service_health_status"
       },
       "HumanResolutionAction": {
         "type": "string",
@@ -1100,70 +1775,206 @@
           "DISMISS"
         ]
       },
+      "MetricsHistoryPoint": {
+        "properties": {
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId"
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Seq",
+            "description": "monotonic:scenario_sequence"
+          },
+          "ts_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Ts Ms",
+            "description": "epoch_ms; snapshot_timestamp"
+          },
+          "erp_blind_stockouts": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Erp Blind Stockouts",
+            "description": "count:blind_stockout_incidents"
+          },
+          "erp_lost_revenue_clp": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Erp Lost Revenue Clp",
+            "description": "unit:CLP; erp_lost_revenue"
+          },
+          "goodstock_rescued_revenue_clp": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Goodstock Rescued Revenue Clp",
+            "description": "unit:CLP; rescued_revenue"
+          },
+          "completed_restocks": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Completed Restocks",
+            "description": "count:completed_restocks"
+          },
+          "total_cbar_clp": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Cbar Clp",
+            "description": "unit:CLP; aggregate_cbar_at_risk"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scenario_id",
+          "seq",
+          "ts_ms",
+          "erp_blind_stockouts",
+          "erp_lost_revenue_clp",
+          "goodstock_rescued_revenue_clp",
+          "completed_restocks",
+          "total_cbar_clp"
+        ],
+        "title": "MetricsHistoryPoint",
+        "description": "schema:metrics_timeseries_point"
+      },
+      "OperatorRole": {
+        "type": "string",
+        "enum": [
+          "SUPERVISOR",
+          "RESTOCKER"
+        ]
+      },
+      "OperatorSession": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "title": "Session Id",
+            "description": "id:operator_session_key"
+          },
+          "operator_name": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Operator Name",
+            "description": "str:operator_name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/OperatorRole",
+            "description": "enum:OperatorRole"
+          },
+          "store_name": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Store Name",
+            "description": "str:store_branch_label"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "description": "bool:session_active"
+          },
+          "updated_at_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Updated At Ms",
+            "description": "epoch_ms; last_session_update"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "session_id",
+          "operator_name",
+          "role",
+          "store_name",
+          "active",
+          "updated_at_ms"
+        ],
+        "title": "OperatorSession",
+        "description": "schema:operator_session_context"
+      },
       "ProductSpec": {
         "properties": {
           "sku_id": {
             "type": "string",
-            "title": "Sku Id"
+            "title": "Sku Id",
+            "description": "id:catalog_sku_identifier"
           },
           "name": {
             "type": "string",
-            "title": "Name"
+            "title": "Name",
+            "description": "str:product_name"
           },
           "brand": {
             "type": "string",
-            "title": "Brand"
+            "title": "Brand",
+            "description": "str:product_brand"
           },
           "category": {
             "type": "string",
-            "title": "Category"
+            "title": "Category",
+            "description": "str:taxonomy_category"
           },
           "price_clp": {
             "type": "integer",
-            "title": "Price Clp"
+            "title": "Price Clp",
+            "description": "unit:CLP; unit_retail_price"
           },
           "unit_margin_clp": {
             "type": "integer",
-            "title": "Unit Margin Clp"
+            "title": "Unit Margin Clp",
+            "description": "unit:CLP; unit_gross_margin"
           },
           "shelf_capacity": {
             "type": "integer",
-            "title": "Shelf Capacity"
+            "title": "Shelf Capacity",
+            "description": "unit:units; max_visible_shelf_capacity"
           },
           "initial_stock": {
             "type": "integer",
-            "title": "Initial Stock"
+            "title": "Initial Stock",
+            "description": "unit:units; initial_seed_stock"
           },
           "bay_id": {
             "type": "string",
-            "title": "Bay Id"
+            "title": "Bay Id",
+            "description": "id:shelf_bay_identifier"
           },
           "aisle": {
             "type": "string",
-            "title": "Aisle"
+            "title": "Aisle",
+            "description": "loc:aisle_zone_label"
           },
           "aisle_distance_m": {
             "type": "number",
-            "title": "Aisle Distance M"
+            "title": "Aisle Distance M",
+            "description": "unit:meters; distance_from_backroom"
           },
           "restock_seconds": {
             "type": "integer",
-            "title": "Restock Seconds"
+            "title": "Restock Seconds",
+            "description": "unit:seconds; nominal_service_time"
           },
           "hourly_velocity": {
             "type": "number",
-            "title": "Hourly Velocity"
+            "title": "Hourly Velocity",
+            "description": "unit:units/hour; demand_rate"
           },
           "substitute_sku_ids": {
             "items": {
               "type": "string"
             },
             "type": "array",
-            "title": "Substitute Sku Ids"
+            "title": "Substitute Sku Ids",
+            "description": "list:ProductSpec.sku_id; fallback_substitutes"
           },
           "image_slug": {
             "type": "string",
-            "title": "Image Slug"
+            "title": "Image Slug",
+            "description": "slug:asset_identifier"
           }
         },
         "additionalProperties": false,
@@ -1185,50 +1996,62 @@
           "substitute_sku_ids",
           "image_slug"
         ],
-        "title": "ProductSpec"
+        "title": "ProductSpec",
+        "description": "contract:ProductSpec"
       },
       "ReconciliationAlert": {
         "properties": {
           "alert_id": {
             "type": "string",
-            "title": "Alert Id"
+            "title": "Alert Id",
+            "description": "id:reconciliation_alert_identifier"
           },
           "scenario_id": {
-            "$ref": "#/components/schemas/ScenarioId"
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId"
           },
           "sku_id": {
             "type": "string",
-            "title": "Sku Id"
+            "title": "Sku Id",
+            "description": "id:catalog_sku_identifier"
           },
           "product_name": {
             "type": "string",
-            "title": "Product Name"
+            "title": "Product Name",
+            "description": "str:product_display_name"
           },
           "bay_id": {
             "type": "string",
-            "title": "Bay Id"
+            "title": "Bay Id",
+            "description": "id:shelf_bay_identifier"
           },
           "alert_kind": {
-            "$ref": "#/components/schemas/AlertKind"
+            "$ref": "#/components/schemas/AlertKind",
+            "description": "enum:AlertKind"
           },
           "status": {
-            "$ref": "#/components/schemas/AlertStatus"
+            "$ref": "#/components/schemas/AlertStatus",
+            "description": "enum:status_code"
           },
           "quantity": {
             "type": "integer",
-            "title": "Quantity"
+            "title": "Quantity",
+            "description": "unit:units; event_or_line_quantity"
           },
           "confidence": {
             "type": "number",
-            "title": "Confidence"
+            "title": "Confidence",
+            "description": "prob:[0.0,1.0]; detection_confidence"
           },
           "message": {
             "type": "string",
-            "title": "Message"
+            "title": "Message",
+            "description": "str:operational_message"
           },
           "created_at_ms": {
             "type": "integer",
-            "title": "Created At Ms"
+            "title": "Created At Ms",
+            "description": "epoch_ms; created_timestamp"
           },
           "resolved_at_ms": {
             "anyOf": [
@@ -1239,7 +2062,8 @@
                 "type": "null"
               }
             ],
-            "title": "Resolved At Ms"
+            "title": "Resolved At Ms",
+            "description": "nullable; epoch_ms; resolved_timestamp"
           },
           "resolution_note": {
             "anyOf": [
@@ -1250,7 +2074,8 @@
                 "type": "null"
               }
             ],
-            "title": "Resolution Note"
+            "title": "Resolution Note",
+            "description": "nullable; str:reviewer_note"
           }
         },
         "additionalProperties": false,
@@ -1268,44 +2093,54 @@
           "message",
           "created_at_ms"
         ],
-        "title": "ReconciliationAlert"
+        "title": "ReconciliationAlert",
+        "description": "contract:ReconciliationAlert"
       },
       "RescueOffer": {
         "properties": {
           "original_sku_id": {
             "type": "string",
-            "title": "Original Sku Id"
+            "title": "Original Sku Id",
+            "description": "ref:ProductSpec.sku_id; out_of_stock_sku"
           },
           "substitute_sku_id": {
             "type": "string",
-            "title": "Substitute Sku Id"
+            "title": "Substitute Sku Id",
+            "description": "ref:ProductSpec.sku_id; proposed_substitute"
           },
           "substitute_name": {
             "type": "string",
-            "title": "Substitute Name"
+            "title": "Substitute Name",
+            "description": "str:substitute_display_name"
           },
           "original_price_clp": {
             "type": "integer",
-            "title": "Original Price Clp"
+            "title": "Original Price Clp",
+            "description": "unit:CLP; original_unit_price"
           },
           "discounted_price_clp": {
             "type": "integer",
-            "title": "Discounted Price Clp"
+            "title": "Discounted Price Clp",
+            "description": "unit:CLP; discounted_unit_price"
           },
           "discount_pct": {
             "type": "integer",
-            "title": "Discount Pct"
+            "title": "Discount Pct",
+            "description": "unit:percent; discount_rate"
           },
           "reason": {
             "type": "string",
-            "title": "Reason"
+            "title": "Reason",
+            "description": "str:recommendation_reason"
           },
           "source": {
-            "$ref": "#/components/schemas/RescueSource"
+            "$ref": "#/components/schemas/RescueSource",
+            "description": "enum:RescueSource"
           },
           "latency_ms": {
             "type": "number",
-            "title": "Latency Ms"
+            "title": "Latency Ms",
+            "description": "unit:ms; rescue_agent_latency"
           }
         },
         "additionalProperties": false,
@@ -1321,7 +2156,8 @@
           "source",
           "latency_ms"
         ],
-        "title": "RescueOffer"
+        "title": "RescueOffer",
+        "description": "contract:RescueOffer"
       },
       "RescueSource": {
         "type": "string",
@@ -1331,12 +2167,137 @@
           "deterministic_ram"
         ]
       },
-      "RestockCompleteRequest": {
+      "RestockDispatchRequest": {
         "properties": {
           "scenario_id": {
-            "$ref": "#/components/schemas/ScenarioId"
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scenario_id"
+        ],
+        "title": "RestockDispatchRequest",
+        "description": "contract:RestockDispatchRequest"
+      },
+      "RestockDispatchResponse": {
+        "properties": {
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId"
           },
-          "quantity": {
+          "sku_id": {
+            "type": "string",
+            "title": "Sku Id",
+            "description": "id:catalog_sku_identifier"
+          },
+          "assignment_status": {
+            "$ref": "#/components/schemas/AssignmentStatus",
+            "description": "enum:AssignmentStatus"
+          },
+          "seq": {
+            "type": "integer",
+            "title": "Seq",
+            "description": "monotonic:scenario_sequence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scenario_id",
+          "sku_id",
+          "assignment_status",
+          "seq"
+        ],
+        "title": "RestockDispatchResponse",
+        "description": "contract:RestockDispatchResponse"
+      },
+      "RestockTask": {
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "title": "Task Id",
+            "description": "id:task_identifier"
+          },
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId"
+          },
+          "sku_id": {
+            "type": "string",
+            "title": "Sku Id",
+            "description": "id:catalog_sku_identifier"
+          },
+          "product_name": {
+            "type": "string",
+            "title": "Product Name",
+            "description": "str:product_display_name"
+          },
+          "bay_id": {
+            "type": "string",
+            "title": "Bay Id",
+            "description": "id:shelf_bay_identifier"
+          },
+          "aisle": {
+            "type": "string",
+            "title": "Aisle",
+            "description": "loc:aisle_zone_label"
+          },
+          "camera_id": {
+            "type": "string",
+            "title": "Camera Id",
+            "description": "id:camera_sensor_id"
+          },
+          "priority_rank": {
+            "type": "integer",
+            "title": "Priority Rank",
+            "description": "rank:1_based_urgency_order"
+          },
+          "urgency": {
+            "$ref": "#/components/schemas/UrgencyLevel",
+            "description": "enum:UrgencyLevel"
+          },
+          "units_to_restock": {
+            "type": "integer",
+            "title": "Units To Restock",
+            "description": "unit:units; capped_missing_shelf_units"
+          },
+          "observed_shelf_stock": {
+            "type": "integer",
+            "title": "Observed Shelf Stock",
+            "description": "unit:units; vision_observed_shelf_stock"
+          },
+          "shelf_capacity": {
+            "type": "integer",
+            "title": "Shelf Capacity",
+            "description": "unit:units; max_visible_shelf_capacity"
+          },
+          "backroom_stock": {
+            "type": "integer",
+            "title": "Backroom Stock",
+            "description": "unit:units; backroom_reserve_stock",
+            "default": 0
+          },
+          "pending_removals": {
+            "type": "integer",
+            "title": "Pending Removals",
+            "description": "unit:units; unpurchased_cart_units",
+            "default": 0
+          },
+          "store_total_stock": {
+            "type": "integer",
+            "title": "Store Total Stock",
+            "description": "unit:units; invariant:shelf+pending+backroom",
+            "default": 0
+          },
+          "assignment_status": {
+            "$ref": "#/components/schemas/AssignmentStatus",
+            "description": "enum:AssignmentStatus",
+            "default": "IDLE"
+          },
+          "dispatched_at_ms": {
             "anyOf": [
               {
                 "type": "integer"
@@ -1345,94 +2306,51 @@
                 "type": "null"
               }
             ],
-            "title": "Quantity"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "scenario_id"
-        ],
-        "title": "RestockCompleteRequest"
-      },
-      "RestockTask": {
-        "properties": {
-          "task_id": {
-            "type": "string",
-            "title": "Task Id"
-          },
-          "scenario_id": {
-            "$ref": "#/components/schemas/ScenarioId"
-          },
-          "sku_id": {
-            "type": "string",
-            "title": "Sku Id"
-          },
-          "product_name": {
-            "type": "string",
-            "title": "Product Name"
-          },
-          "bay_id": {
-            "type": "string",
-            "title": "Bay Id"
-          },
-          "aisle": {
-            "type": "string",
-            "title": "Aisle"
-          },
-          "camera_id": {
-            "type": "string",
-            "title": "Camera Id"
-          },
-          "priority_rank": {
-            "type": "integer",
-            "title": "Priority Rank"
-          },
-          "urgency": {
-            "$ref": "#/components/schemas/UrgencyLevel"
-          },
-          "units_to_restock": {
-            "type": "integer",
-            "title": "Units To Restock"
-          },
-          "observed_shelf_stock": {
-            "type": "integer",
-            "title": "Observed Shelf Stock"
+            "title": "Dispatched At Ms",
+            "description": "nullable; epoch_ms; worker_dispatch_timestamp"
           },
           "estimated_cart_stock": {
             "type": "number",
-            "title": "Estimated Cart Stock"
+            "title": "Estimated Cart Stock",
+            "description": "unit:units; particle_filter_cart_estimate"
           },
           "stockout_probability": {
             "type": "number",
-            "title": "Stockout Probability"
+            "title": "Stockout Probability",
+            "description": "prob:[0.0,1.0]; stockout_risk"
           },
           "direct_loss_clp": {
             "type": "integer",
-            "title": "Direct Loss Clp"
+            "title": "Direct Loss Clp",
+            "description": "unit:CLP; direct_stockout_risk_loss"
           },
           "cascade_loss_clp": {
             "type": "integer",
-            "title": "Cascade Loss Clp"
+            "title": "Cascade Loss Clp",
+            "description": "unit:CLP; dependent_basket_cascade_loss"
           },
           "total_cbar_clp": {
             "type": "integer",
-            "title": "Total Cbar Clp"
+            "title": "Total Cbar Clp",
+            "description": "unit:CLP; direct+cascade_risk_loss"
           },
           "affected_companion_skus": {
             "items": {
               "type": "string"
             },
             "type": "array",
-            "title": "Affected Companion Skus"
+            "title": "Affected Companion Skus",
+            "description": "list:ProductSpec.sku_id"
           },
           "aisle_distance_m": {
             "type": "number",
-            "title": "Aisle Distance M"
+            "title": "Aisle Distance M",
+            "description": "unit:meters; distance_from_backroom"
           },
           "transport_weight": {
             "type": "number",
-            "title": "Transport Weight"
+            "title": "Transport Weight",
+            "description": "weight:[0.0,1.0]; sinkhorn_allocation_share"
           }
         },
         "additionalProperties": false,
@@ -1449,6 +2367,7 @@
           "urgency",
           "units_to_restock",
           "observed_shelf_stock",
+          "shelf_capacity",
           "estimated_cart_stock",
           "stockout_probability",
           "direct_loss_clp",
@@ -1458,20 +2377,26 @@
           "aisle_distance_m",
           "transport_weight"
         ],
-        "title": "RestockTask"
+        "title": "RestockTask",
+        "description": "contract:RestockTask"
       },
       "RushSimulationResponse": {
         "properties": {
           "scenario_id": {
-            "$ref": "#/components/schemas/ScenarioId"
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId"
           },
           "events_applied": {
             "type": "integer",
-            "title": "Events Applied"
+            "minimum": 0.0,
+            "title": "Events Applied",
+            "description": "count:ingested_rush_events"
           },
           "seq": {
             "type": "integer",
-            "title": "Seq"
+            "minimum": 0.0,
+            "title": "Seq",
+            "description": "monotonic:post_simulation_sequence"
           },
           "top_task_sku_id": {
             "anyOf": [
@@ -1482,7 +2407,8 @@
                 "type": "null"
               }
             ],
-            "title": "Top Task Sku Id"
+            "title": "Top Task Sku Id",
+            "description": "nullable; ref:RestockTask.sku_id(rank=1)"
           }
         },
         "additionalProperties": false,
@@ -1492,7 +2418,8 @@
           "events_applied",
           "seq"
         ],
-        "title": "RushSimulationResponse"
+        "title": "RushSimulationResponse",
+        "description": "schema:rush_simulation_result"
       },
       "ScenarioId": {
         "type": "string",
@@ -1504,15 +2431,20 @@
       "ScenarioResetResponse": {
         "properties": {
           "scenario_id": {
-            "$ref": "#/components/schemas/ScenarioId"
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId"
           },
           "seq": {
             "type": "integer",
-            "title": "Seq"
+            "minimum": 0.0,
+            "title": "Seq",
+            "description": "monotonic:post_reset_sequence"
           },
           "sku_count": {
             "type": "integer",
-            "title": "Sku Count"
+            "minimum": 0.0,
+            "title": "Sku Count",
+            "description": "count:reseeded_skus"
           }
         },
         "additionalProperties": false,
@@ -1522,61 +2454,80 @@
           "seq",
           "sku_count"
         ],
-        "title": "ScenarioResetResponse"
+        "title": "ScenarioResetResponse",
+        "description": "schema:scenario_reset_result"
       },
       "SkuInventoryState": {
         "properties": {
           "scenario_id": {
-            "$ref": "#/components/schemas/ScenarioId"
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId"
           },
           "sku_id": {
             "type": "string",
-            "title": "Sku Id"
+            "title": "Sku Id",
+            "description": "id:catalog_sku_identifier"
           },
           "erp_stock": {
             "type": "integer",
             "minimum": 0.0,
-            "title": "Erp Stock"
+            "title": "Erp Stock",
+            "description": "unit:units; erp_ledger_stock"
           },
           "accounting_stock": {
             "type": "integer",
             "minimum": 0.0,
-            "title": "Accounting Stock"
+            "title": "Accounting Stock",
+            "description": "unit:units; internal_accounting_stock"
           },
           "observed_shelf_stock": {
             "type": "integer",
             "minimum": 0.0,
-            "title": "Observed Shelf Stock"
+            "title": "Observed Shelf Stock",
+            "description": "unit:units; vision_observed_shelf_stock"
           },
           "pending_removals": {
             "type": "integer",
             "minimum": 0.0,
-            "title": "Pending Removals"
+            "title": "Pending Removals",
+            "description": "unit:units; unpurchased_cart_units"
+          },
+          "backroom_stock": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Backroom Stock",
+            "description": "unit:units; backroom_reserve_stock",
+            "default": 0
           },
           "active_reservations": {
             "type": "integer",
             "minimum": 0.0,
-            "title": "Active Reservations"
+            "title": "Active Reservations",
+            "description": "unit:units; ecommerce_reserved_stock"
           },
           "available_online": {
             "type": "integer",
             "minimum": 0.0,
-            "title": "Available Online"
+            "title": "Available Online",
+            "description": "unit:units; online_sellable_stock"
           },
           "estimated_cart_stock": {
             "type": "number",
             "minimum": 0.0,
-            "title": "Estimated Cart Stock"
+            "title": "Estimated Cart Stock",
+            "description": "unit:units; particle_filter_cart_estimate"
           },
           "stockout_probability": {
             "type": "number",
             "maximum": 1.0,
             "minimum": 0.0,
-            "title": "Stockout Probability"
+            "title": "Stockout Probability",
+            "description": "prob:[0.0,1.0]; stockout_risk"
           },
           "updated_at_ms": {
             "type": "integer",
-            "title": "Updated At Ms"
+            "title": "Updated At Ms",
+            "description": "epoch_ms; last_state_update"
           }
         },
         "additionalProperties": false,
@@ -1594,34 +2545,40 @@
           "stockout_probability",
           "updated_at_ms"
         ],
-        "title": "SkuInventoryState"
+        "title": "SkuInventoryState",
+        "description": "contract:SkuInventoryState"
       },
       "StoreAnchorsContract": {
         "properties": {
           "scene_id": {
             "type": "string",
-            "title": "Scene Id"
+            "title": "Scene Id",
+            "description": "id:3d_scene_identifier"
           },
           "spz_asset_url": {
             "type": "string",
-            "title": "Spz Asset Url"
+            "title": "Spz Asset Url",
+            "description": "uri:scene_asset_endpoint"
           },
           "backroom_origin": {
-            "$ref": "#/components/schemas/BackroomOrigin"
+            "$ref": "#/components/schemas/BackroomOrigin",
+            "description": "ref:BackroomOrigin; 3d_spawn_anchor"
           },
           "cameras": {
             "items": {
               "$ref": "#/components/schemas/CameraAnchor"
             },
             "type": "array",
-            "title": "Cameras"
+            "title": "Cameras",
+            "description": "list:CameraAnchor"
           },
           "bays": {
             "items": {
               "$ref": "#/components/schemas/BayAnchor"
             },
             "type": "array",
-            "title": "Bays"
+            "title": "Bays",
+            "description": "list:BayAnchor"
           }
         },
         "additionalProperties": false,
@@ -1633,34 +2590,41 @@
           "cameras",
           "bays"
         ],
-        "title": "StoreAnchorsContract"
+        "title": "StoreAnchorsContract",
+        "description": "contract:StoreAnchorsContract"
       },
       "StoreEventPayload": {
         "properties": {
           "event_id": {
             "type": "string",
-            "title": "Event Id"
+            "title": "Event Id",
+            "description": "id:idempotent_event_key"
           },
           "scenario_id": {
-            "$ref": "#/components/schemas/ScenarioId"
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId"
           },
           "sku_id": {
             "type": "string",
-            "title": "Sku Id"
+            "title": "Sku Id",
+            "description": "id:catalog_sku_identifier"
           },
           "event_type": {
-            "$ref": "#/components/schemas/EventType"
+            "$ref": "#/components/schemas/EventType",
+            "description": "enum:EventType"
           },
           "quantity": {
             "type": "integer",
             "minimum": 1.0,
-            "title": "Quantity"
+            "title": "Quantity",
+            "description": "unit:units; event_or_line_quantity"
           },
           "confidence": {
             "type": "number",
             "maximum": 1.0,
             "minimum": 0.0,
             "title": "Confidence",
+            "description": "prob:[0.0,1.0]; detection_confidence",
             "default": 1.0
           },
           "camera_id": {
@@ -1672,7 +2636,8 @@
                 "type": "null"
               }
             ],
-            "title": "Camera Id"
+            "title": "Camera Id",
+            "description": "id:camera_sensor_id"
           },
           "reservation_id": {
             "anyOf": [
@@ -1683,7 +2648,8 @@
                 "type": "null"
               }
             ],
-            "title": "Reservation Id"
+            "title": "Reservation Id",
+            "description": "nullable; id:order_reservation_key"
           },
           "timestamp_ms": {
             "anyOf": [
@@ -1694,7 +2660,8 @@
                 "type": "null"
               }
             ],
-            "title": "Timestamp Ms"
+            "title": "Timestamp Ms",
+            "description": "nullable; epoch_ms; client_event_timestamp"
           }
         },
         "additionalProperties": false,
@@ -1706,7 +2673,126 @@
           "event_type",
           "quantity"
         ],
-        "title": "StoreEventPayload"
+        "title": "StoreEventPayload",
+        "description": "contract:StoreEventPayload"
+      },
+      "StoreSettings": {
+        "properties": {
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId"
+          },
+          "reconciliation_window_seconds": {
+            "type": "integer",
+            "maximum": 3600.0,
+            "minimum": 5.0,
+            "title": "Reconciliation Window Seconds",
+            "description": "unit:seconds; removal_expiration_window"
+          },
+          "low_confidence_threshold": {
+            "type": "number",
+            "maximum": 0.99,
+            "minimum": 0.05,
+            "title": "Low Confidence Threshold",
+            "description": "prob:[0.05,0.99]; vision_alert_cutoff"
+          },
+          "shopper_sim_enabled": {
+            "type": "boolean",
+            "title": "Shopper Sim Enabled",
+            "description": "bool:background_shopper_simulation"
+          },
+          "updated_at_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Updated At Ms",
+            "description": "epoch_ms; last_settings_update"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scenario_id",
+          "reconciliation_window_seconds",
+          "low_confidence_threshold",
+          "shopper_sim_enabled",
+          "updated_at_ms"
+        ],
+        "title": "StoreSettings",
+        "description": "schema:scenario_operational_settings"
+      },
+      "UpdateSessionRequest": {
+        "properties": {
+          "operator_name": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Operator Name",
+            "description": "str:operator_name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/OperatorRole",
+            "description": "enum:OperatorRole"
+          },
+          "store_name": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Store Name",
+            "description": "str:store_branch_label"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "description": "bool:session_active",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "operator_name",
+          "role",
+          "store_name"
+        ],
+        "title": "UpdateSessionRequest",
+        "description": "schema:update_operator_session_payload"
+      },
+      "UpdateStoreSettingsRequest": {
+        "properties": {
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId"
+          },
+          "reconciliation_window_seconds": {
+            "type": "integer",
+            "maximum": 3600.0,
+            "minimum": 5.0,
+            "title": "Reconciliation Window Seconds",
+            "description": "unit:seconds; removal_expiration_window"
+          },
+          "low_confidence_threshold": {
+            "type": "number",
+            "maximum": 0.99,
+            "minimum": 0.05,
+            "title": "Low Confidence Threshold",
+            "description": "prob:[0.05,0.99]; vision_alert_cutoff"
+          },
+          "shopper_sim_enabled": {
+            "type": "boolean",
+            "title": "Shopper Sim Enabled",
+            "description": "bool:background_shopper_simulation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scenario_id",
+          "reconciliation_window_seconds",
+          "low_confidence_threshold",
+          "shopper_sim_enabled"
+        ],
+        "title": "UpdateStoreSettingsRequest",
+        "description": "schema:update_store_settings_payload"
       },
       "UrgencyLevel": {
         "type": "string",
@@ -1761,15 +2847,18 @@
         "properties": {
           "x": {
             "type": "number",
-            "title": "X"
+            "title": "X",
+            "description": "axis:X; unit:meters"
           },
           "y": {
             "type": "number",
-            "title": "Y"
+            "title": "Y",
+            "description": "axis:Y; unit:meters"
           },
           "z": {
             "type": "number",
-            "title": "Z"
+            "title": "Z",
+            "description": "axis:Z; unit:meters"
           }
         },
         "additionalProperties": false,
@@ -1779,8 +2868,174 @@
           "y",
           "z"
         ],
-        "title": "Vec3"
+        "title": "Vec3",
+        "description": "contract:Vec3"
+      },
+      "WsEnvelope": {
+        "additionalProperties": false,
+        "description": "contract:WsEnvelope",
+        "properties": {
+          "frame_type": {
+            "$ref": "#/components/schemas/WsFrameType",
+            "description": "enum:WsFrameType"
+          },
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId"
+          },
+          "seq": {
+            "description": "monotonic:scenario_sequence",
+            "title": "Seq",
+            "type": "integer"
+          },
+          "sent_at_ms": {
+            "description": "epoch_ms; server_emit_timestamp",
+            "title": "Sent At Ms",
+            "type": "integer"
+          },
+          "inventory": {
+            "description": "list:SkuInventoryState",
+            "items": {
+              "$ref": "#/components/schemas/SkuInventoryState"
+            },
+            "title": "Inventory",
+            "type": "array"
+          },
+          "tasks": {
+            "description": "list:RestockTask",
+            "items": {
+              "$ref": "#/components/schemas/RestockTask"
+            },
+            "title": "Tasks",
+            "type": "array"
+          },
+          "alerts": {
+            "description": "list:ReconciliationAlert",
+            "items": {
+              "$ref": "#/components/schemas/ReconciliationAlert"
+            },
+            "title": "Alerts",
+            "type": "array"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/ABMetrics",
+            "description": "ref:ABMetrics"
+          },
+          "ack_event_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "nullable; id:acknowledged_event_id",
+            "title": "Ack Event Id"
+          }
+        },
+        "required": [
+          "frame_type",
+          "scenario_id",
+          "seq",
+          "sent_at_ms",
+          "inventory",
+          "tasks",
+          "alerts",
+          "metrics"
+        ],
+        "title": "WsEnvelope",
+        "type": "object"
+      },
+      "WsFrameType": {
+        "enum": [
+          "STATE_SNAPSHOT",
+          "INVENTORY_UPDATED",
+          "ALERT_UPDATED",
+          "SCENARIO_RESET",
+          "EVENT_ACK"
+        ],
+        "type": "string"
+      },
+      "WsInboundTelemetry": {
+        "additionalProperties": false,
+        "description": "contract:WsInboundTelemetry",
+        "properties": {
+          "kind": {
+            "description": "enum:ws_inbound_command",
+            "enum": [
+              "INGEST_EVENT",
+              "PING",
+              "REQUEST_SNAPSHOT"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId"
+          },
+          "last_seq": {
+            "default": 0,
+            "description": "monotonic:client_last_seen_seq",
+            "title": "Last Seq",
+            "type": "integer"
+          },
+          "event": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StoreEventPayload"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "nullable; ref:StoreEventPayload"
+          }
+        },
+        "required": [
+          "kind",
+          "scenario_id"
+        ],
+        "title": "WsInboundTelemetry",
+        "type": "object"
       }
     }
-  }
+  },
+  "tags": [
+    {
+      "name": "system",
+      "description": "health_and_scene_geometry"
+    },
+    {
+      "name": "inventory",
+      "description": "catalog_stock_and_metrics_queries"
+    },
+    {
+      "name": "orders",
+      "description": "checkout_reservation_and_substitute_rescue"
+    },
+    {
+      "name": "restock",
+      "description": "task_priority_queue_and_worker_dispatch"
+    },
+    {
+      "name": "alerts",
+      "description": "reconciliation_alerts_and_resolution"
+    },
+    {
+      "name": "scenarios",
+      "description": "scenario_reset_and_synthetic_rush"
+    },
+    {
+      "name": "settings",
+      "description": "scenario_thresholds_and_sim_controls"
+    },
+    {
+      "name": "session",
+      "description": "operator_session_and_role_context"
+    }
+  ]
 }
