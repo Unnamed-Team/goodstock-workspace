@@ -1,14 +1,14 @@
 {
   "store_id": "lider_express_santiago_centro",
-  "store_name": "Lider Express Santiago Centro",
+  "store_name": "Tienda",
   "currency": "CLP",
   "reconciliation_window_seconds": 900,
   "low_confidence_threshold": 0.65,
   "products": [
     {
       "sku_id": "SKU-PAN-COMPLETO",
-      "name": "Pan de Completo Lider 6 un.",
-      "brand": "Lider",
+      "name": "Pan de Completo Ideal 6 un.",
+      "brand": "Ideal",
       "category": "Panadería",
       "price_clp": 2190,
       "unit_margin_clp": 890,
@@ -23,7 +23,7 @@
         "SKU-PAN-ARTESANO",
         "SKU-PAN-MOLDE"
       ],
-      "image_slug": "pan-completo-lider"
+      "image_slug": "pan-completo"
     },
     {
       "sku_id": "SKU-PAN-ARTESANO",
