@@ -2046,6 +2046,12 @@
             "minimum": 0.0,
             "title": "Uptime Ms",
             "description": "unit:ms; monotonic_since_startup"
+          },
+          "live_camera_connected": {
+            "type": "boolean",
+            "title": "Live Camera Connected",
+            "description": "bool:true_when_live_camera_telemetry_is_active",
+            "default": false
           }
         },
         "additionalProperties": false,
