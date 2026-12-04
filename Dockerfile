@@ -5,6 +5,8 @@ COPY web/package.json web/pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY web/ ./
 RUN pnpm exec tsc --noEmit && pnpm exec next build
+COPY deploy/precompress.mjs /build/precompress.mjs
+RUN node /build/precompress.mjs /build/web/.next/static
 
 FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim AS core-builder
 WORKDIR /app/core
@@ -12,7 +14,7 @@ COPY core/pyproject.toml core/uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 FROM python:3.12-slim-bookworm AS runtime
-RUN apt-get update && apt-get install -y --no-install-recommends nginx && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends nginx libnginx-mod-http-brotli-filter libnginx-mod-http-brotli-static && rm -rf /var/lib/apt/lists/*
 RUN useradd -m -u 1000 goodstock
 WORKDIR /app
 COPY --from=web-builder /usr/local/bin/node /usr/local/bin/node
