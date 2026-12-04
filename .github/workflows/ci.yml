@@ -32,7 +32,7 @@ jobs:
       - run: uv --directory core run ty check src
       - run: uv --directory core run pytest
       - run: pnpm --dir web exec tsc --noEmit
-      - run: pnpm --dir web build
+      - run: pnpm --dir web exec next build
 
   deploy:
     needs: verify

@@ -28,7 +28,7 @@ lint:
 
 test:
     uv --directory core run pytest
-    pnpm --dir web build
+    pnpm --dir web exec next build
 
 verify: sync-contracts lint typecheck test
 
@@ -36,7 +36,7 @@ dev-core:
     uv --directory core run uvicorn src.api.http_app:create_app --factory --host 0.0.0.0 --port 7860 --reload
 
 dev-web:
-    pnpm --dir web dev
+    pnpm --dir web exec next dev -p 3000
 
 build-image:
     docker build -t goodstock-mvp:latest .
