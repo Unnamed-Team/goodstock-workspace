@@ -17,7 +17,9 @@
     "RESTOCK_COMPLETED",
     "SHELF_REPLENISH",
     "HUMAN_ADJUSTMENT",
-    "PHANTOM_INJECTED"
+    "PHANTOM_INJECTED",
+    "ITEM_MISPLACED",
+    "MISPLACED_RECOVERED"
   ],
   "assignment_statuses": [
     "IDLE",
@@ -33,7 +35,8 @@
   "alert_kinds": [
     "UNRECONCILED_REMOVAL_WINDOW",
     "LOW_CONFIDENCE_VISION",
-    "PHANTOM_STOCK_DETECTED"
+    "PHANTOM_STOCK_DETECTED",
+    "MISPLACED_STOCK_DETECTED"
   ],
   "human_resolution_actions": [
     "APPROVE_ADJUSTMENT",
@@ -156,6 +159,14 @@
       "PHANTOM_INJECTED": {
         "origin": "scenario_controller",
         "delta_direction": "create_erp_shelf_divergence"
+      },
+      "ITEM_MISPLACED": {
+        "origin": "vision_or_simulator",
+        "delta_direction": "move_active_cart_to_misplaced"
+      },
+      "MISPLACED_RECOVERED": {
+        "origin": "store_associate",
+        "delta_direction": "return_misplaced_to_home_shelf"
       }
     }
   },
@@ -278,6 +289,16 @@
       "path": "/api/session",
       "request_model": "UpdateSessionRequest",
       "response_model": "OperatorSession"
+    },
+    {
+      "method": "GET",
+      "path": "/api/misplaced",
+      "response_model": "MisplacedItem[]"
+    },
+    {
+      "method": "GET",
+      "path": "/api/carts",
+      "response_model": "ActiveShopperCart[]"
     }
   ],
   "models": [
@@ -382,6 +403,8 @@
         { "name": "accounting_stock", "type": "int", "ge": 0 },
         { "name": "observed_shelf_stock", "type": "int", "ge": 0 },
         { "name": "pending_removals", "type": "int", "ge": 0 },
+        { "name": "active_cart_qty", "type": "int", "ge": 0, "has_default": true, "default": 0 },
+        { "name": "misplaced_qty", "type": "int", "ge": 0, "has_default": true, "default": 0 },
         { "name": "backroom_stock", "type": "int", "ge": 0, "has_default": true, "default": 0 },
         { "name": "active_reservations", "type": "int", "ge": 0 },
         { "name": "available_online", "type": "int", "ge": 0 },
@@ -407,6 +430,8 @@
         { "name": "shelf_capacity", "type": "int" },
         { "name": "backroom_stock", "type": "int", "has_default": true, "default": 0 },
         { "name": "pending_removals", "type": "int", "has_default": true, "default": 0 },
+        { "name": "active_cart_qty", "type": "int", "has_default": true, "default": 0 },
+        { "name": "misplaced_qty", "type": "int", "has_default": true, "default": 0 },
         { "name": "store_total_stock", "type": "int", "has_default": true, "default": 0 },
         { "name": "assignment_status", "ref": "AssignmentStatus", "has_default": true, "default": "IDLE" },
         { "name": "dispatched_at_ms", "type": "int", "nullable": true, "has_default": true, "default": null },
@@ -476,6 +501,11 @@
         { "name": "confidence", "type": "float", "ge": 0.0, "le": 1.0, "has_default": true, "default": 1.0, "client_optional": true },
         { "name": "camera_id", "type": "str", "nullable": true, "has_default": true, "default": null, "client_optional": true },
         { "name": "reservation_id", "type": "str", "nullable": true, "has_default": true, "default": null, "client_optional": true },
+        { "name": "cart_id", "type": "str", "nullable": true, "has_default": true, "default": null, "client_optional": true },
+        { "name": "drop_id", "type": "str", "nullable": true, "has_default": true, "default": null, "client_optional": true },
+        { "name": "found_zone_id", "type": "str", "nullable": true, "has_default": true, "default": null, "client_optional": true },
+        { "name": "found_label", "type": "str", "nullable": true, "has_default": true, "default": null, "client_optional": true },
+        { "name": "position", "ref": "Vec3", "nullable": true, "has_default": true, "default": null, "client_optional": true },
         { "name": "timestamp_ms", "type": "int", "nullable": true, "has_default": true, "default": null, "client_optional": true }
       ]
     },
@@ -557,6 +587,35 @@
       ]
     },
     {
+      "name": "ActiveShopperCart",
+      "fields": [
+        { "name": "cart_id", "type": "str" },
+        { "name": "shopper_slot", "type": "int", "ge": 0 },
+        { "name": "phase", "inline_enum": ["BROWSING", "PICKING", "DROPPING_MISPLACED", "CHECKOUT"] },
+        { "name": "max_capacity", "type": "int", "ge": 1 },
+        { "name": "total_units", "type": "int", "ge": 0 },
+        { "name": "items", "list_of": "CartLineItem" },
+        { "name": "target_sku_id", "type": "str", "nullable": true, "has_default": true, "default": null },
+        { "name": "target_position", "ref": "Vec3", "nullable": true, "has_default": true, "default": null }
+      ]
+    },
+    {
+      "name": "MisplacedItem",
+      "fields": [
+        { "name": "drop_id", "type": "str" },
+        { "name": "scenario_id", "ref": "ScenarioId" },
+        { "name": "sku_id", "type": "str" },
+        { "name": "product_name", "type": "str" },
+        { "name": "home_bay_id", "type": "str" },
+        { "name": "found_zone_id", "type": "str" },
+        { "name": "found_label", "type": "str" },
+        { "name": "position", "ref": "Vec3" },
+        { "name": "quantity", "type": "int", "ge": 1 },
+        { "name": "status", "inline_enum": ["MISPLACED", "RETRIEVAL_DISPATCHED", "RECOVERED"] },
+        { "name": "created_at_ms", "type": "int" }
+      ]
+    },
+    {
       "name": "WsEnvelope",
       "fields": [
         { "name": "frame_type", "ref": "WsFrameType" },
@@ -566,6 +625,8 @@
         { "name": "inventory", "list_of": "SkuInventoryState" },
         { "name": "tasks", "list_of": "RestockTask" },
         { "name": "alerts", "list_of": "ReconciliationAlert" },
+        { "name": "active_carts", "list_of": "ActiveShopperCart" },
+        { "name": "misplaced_items", "list_of": "MisplacedItem" },
         { "name": "metrics", "ref": "ABMetrics" },
         { "name": "ack_event_id", "type": "str", "nullable": true, "has_default": true, "default": null }
       ]

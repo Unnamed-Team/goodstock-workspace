@@ -416,6 +416,124 @@
         }
       }
     },
+    "/api/misplaced": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "list_misplaced_stock_items",
+        "description": "read_only; returns active misplaced stock dispersed in wrong locations",
+        "operationId": "list_misplaced_items",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ScenarioId",
+              "description": "enum:ScenarioId; target_store_scenario",
+              "default": "sim_lider"
+            },
+            "description": "enum:ScenarioId; target_store_scenario"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MisplacedItem"
+                  },
+                  "title": "Response List Misplaced Items"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error_code:SCENARIO_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/carts": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "list_active_shopper_carts",
+        "description": "read_only; returns active in-store shopper carts with captive stock",
+        "operationId": "list_active_carts",
+        "parameters": [
+          {
+            "name": "scenario_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ScenarioId",
+              "description": "enum:ScenarioId; target_store_scenario",
+              "default": "sim_lider"
+            },
+            "description": "enum:ScenarioId; target_store_scenario"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ActiveShopperCart"
+                  },
+                  "title": "Response List Active Carts"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error_code:SCENARIO_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/events": {
       "post": {
         "tags": [
@@ -1289,12 +1407,94 @@
         "title": "AcceptSubstituteResponse",
         "description": "schema:substitute_reservation_result"
       },
+      "ActiveShopperCart": {
+        "properties": {
+          "cart_id": {
+            "type": "string",
+            "title": "Cart Id",
+            "description": "nullable; id:shopper_cart_identifier"
+          },
+          "shopper_slot": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Shopper Slot",
+            "description": "index:shopper_agent_slot"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "BROWSING",
+              "PICKING",
+              "DROPPING_MISPLACED",
+              "CHECKOUT"
+            ],
+            "title": "Phase",
+            "description": "enum:shopper_lifecycle_phase"
+          },
+          "max_capacity": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Max Capacity",
+            "description": "unit:units; cart_unit_limit"
+          },
+          "total_units": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Units",
+            "description": "unit:units; current_cart_unit_count"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CartLineItem"
+            },
+            "type": "array",
+            "title": "Items",
+            "description": "list:CartLineItem"
+          },
+          "target_sku_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Sku Id",
+            "description": "nullable; ref:ProductSpec.sku_id"
+          },
+          "target_position": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Vec3"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "nullable; ref:Vec3; navigation_target"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cart_id",
+          "shopper_slot",
+          "phase",
+          "max_capacity",
+          "total_units",
+          "items"
+        ],
+        "title": "ActiveShopperCart",
+        "description": "contract:ActiveShopperCart"
+      },
       "AlertKind": {
         "type": "string",
         "enum": [
           "UNRECONCILED_REMOVAL_WINDOW",
           "LOW_CONFIDENCE_VISION",
-          "PHANTOM_STOCK_DETECTED"
+          "PHANTOM_STOCK_DETECTED",
+          "MISPLACED_STOCK_DETECTED"
         ]
       },
       "AlertReviewRequest": {
@@ -1806,7 +2006,9 @@
           "RESTOCK_COMPLETED",
           "SHELF_REPLENISH",
           "HUMAN_ADJUSTMENT",
-          "PHANTOM_INJECTED"
+          "PHANTOM_INJECTED",
+          "ITEM_MISPLACED",
+          "MISPLACED_RECOVERED"
         ]
       },
       "HTTPValidationError": {
@@ -1926,6 +2128,86 @@
         ],
         "title": "MetricsHistoryPoint",
         "description": "schema:metrics_timeseries_point"
+      },
+      "MisplacedItem": {
+        "properties": {
+          "drop_id": {
+            "type": "string",
+            "title": "Drop Id",
+            "description": "nullable; id:misplaced_drop_identifier"
+          },
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId"
+          },
+          "sku_id": {
+            "type": "string",
+            "title": "Sku Id",
+            "description": "id:catalog_sku_identifier"
+          },
+          "product_name": {
+            "type": "string",
+            "title": "Product Name",
+            "description": "str:product_display_name"
+          },
+          "home_bay_id": {
+            "type": "string",
+            "title": "Home Bay Id",
+            "description": "id:shelf_bay_identifier"
+          },
+          "found_zone_id": {
+            "type": "string",
+            "title": "Found Zone Id",
+            "description": "nullable; id:misplaced_zone_identifier"
+          },
+          "found_label": {
+            "type": "string",
+            "title": "Found Label",
+            "description": "nullable; str:misplaced_zone_label"
+          },
+          "position": {
+            "$ref": "#/components/schemas/Vec3",
+            "description": "ref:Vec3; world_coordinates"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Quantity",
+            "description": "unit:units; event_or_line_quantity"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "MISPLACED",
+              "RETRIEVAL_DISPATCHED",
+              "RECOVERED"
+            ],
+            "title": "Status",
+            "description": "enum:status_code"
+          },
+          "created_at_ms": {
+            "type": "integer",
+            "title": "Created At Ms",
+            "description": "epoch_ms; created_timestamp"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "drop_id",
+          "scenario_id",
+          "sku_id",
+          "product_name",
+          "home_bay_id",
+          "found_zone_id",
+          "found_label",
+          "position",
+          "quantity",
+          "status",
+          "created_at_ms"
+        ],
+        "title": "MisplacedItem",
+        "description": "contract:MisplacedItem"
       },
       "OperatorRole": {
         "type": "string",
@@ -2380,6 +2662,18 @@
             "description": "unit:units; unpurchased_cart_units",
             "default": 0
           },
+          "active_cart_qty": {
+            "type": "integer",
+            "title": "Active Cart Qty",
+            "description": "unit:units; active_shopper_cart_units",
+            "default": 0
+          },
+          "misplaced_qty": {
+            "type": "integer",
+            "title": "Misplaced Qty",
+            "description": "unit:units; dispersed_wrong_location_units",
+            "default": 0
+          },
           "store_total_stock": {
             "type": "integer",
             "title": "Store Total Stock",
@@ -2586,6 +2880,20 @@
             "title": "Pending Removals",
             "description": "unit:units; unpurchased_cart_units"
           },
+          "active_cart_qty": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Active Cart Qty",
+            "description": "unit:units; active_shopper_cart_units",
+            "default": 0
+          },
+          "misplaced_qty": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Misplaced Qty",
+            "description": "unit:units; dispersed_wrong_location_units",
+            "default": 0
+          },
           "backroom_stock": {
             "type": "integer",
             "minimum": 0.0,
@@ -2744,6 +3052,65 @@
             ],
             "title": "Reservation Id",
             "description": "nullable; id:order_reservation_key"
+          },
+          "cart_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cart Id",
+            "description": "nullable; id:shopper_cart_identifier"
+          },
+          "drop_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drop Id",
+            "description": "nullable; id:misplaced_drop_identifier"
+          },
+          "found_zone_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Found Zone Id",
+            "description": "nullable; id:misplaced_zone_identifier"
+          },
+          "found_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Found Label",
+            "description": "nullable; str:misplaced_zone_label"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Vec3"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ref:Vec3; world_coordinates"
           },
           "timestamp_ms": {
             "anyOf": [
@@ -3029,6 +3396,22 @@
             "title": "Alerts",
             "type": "array"
           },
+          "active_carts": {
+            "description": "list:ActiveShopperCart",
+            "items": {
+              "$ref": "#/components/schemas/ActiveShopperCart"
+            },
+            "title": "Active Carts",
+            "type": "array"
+          },
+          "misplaced_items": {
+            "description": "list:MisplacedItem",
+            "items": {
+              "$ref": "#/components/schemas/MisplacedItem"
+            },
+            "title": "Misplaced Items",
+            "type": "array"
+          },
           "metrics": {
             "$ref": "#/components/schemas/ABMetrics",
             "description": "ref:ABMetrics"
@@ -3055,6 +3438,8 @@
           "inventory",
           "tasks",
           "alerts",
+          "active_carts",
+          "misplaced_items",
           "metrics"
         ],
         "title": "WsEnvelope",
