@@ -33,3 +33,16 @@ jobs:
       - run: uv --directory core run pytest
       - run: pnpm --dir web exec tsc --noEmit
       - run: pnpm --dir web build
+
+  deploy:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - run: npm install -g @railway/cli
+      - env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: railway up --ci --service goodstock
