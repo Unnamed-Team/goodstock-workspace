@@ -88,6 +88,7 @@ FIELD_TECH_SPECS: Final[dict[str, str]] = {
     "hourly_velocity": "unit:units/hour; demand_rate",
     "substitute_sku_ids": "list:ProductSpec.sku_id; fallback_substitutes",
     "image_slug": "slug:asset_identifier",
+    "image_url": "uri:product_image_url",
     "trigger_sku_id": "ref:ProductSpec.sku_id; causal_trigger",
     "dependent_sku_id": "ref:ProductSpec.sku_id; causal_dependent",
     "drop_probability": "prob:[0.0,1.0]; conditional_basket_drop",

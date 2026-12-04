@@ -1,6 +1,6 @@
 {
   "store_id": "lider_express_santiago_centro",
-  "store_name": "Tienda",
+  "store_name": "Cuadra",
   "currency": "CLP",
   "reconciliation_window_seconds": 900,
   "low_confidence_threshold": 0.65,
@@ -23,7 +23,8 @@
         "SKU-PAN-ARTESANO",
         "SKU-PAN-MOLDE"
       ],
-      "image_slug": "pan-completo"
+      "image_slug": "pan-completo",
+      "image_url": "/products/pan-completo.webp"
     },
     {
       "sku_id": "SKU-PAN-ARTESANO",
@@ -43,7 +44,8 @@
         "SKU-PAN-COMPLETO",
         "SKU-PAN-MOLDE"
       ],
-      "image_slug": "pan-artesano-ideal"
+      "image_slug": "pan-artesano-ideal",
+      "image_url": "/products/pan-artesano-ideal.webp"
     },
     {
       "sku_id": "SKU-PAN-MOLDE",
@@ -63,7 +65,8 @@
         "SKU-PAN-ARTESANO",
         "SKU-PAN-COMPLETO"
       ],
-      "image_slug": "pan-molde-ideal"
+      "image_slug": "pan-molde-ideal",
+      "image_url": "/products/pan-molde-ideal.webp"
     },
     {
       "sku_id": "SKU-VIENESA-5UN",
@@ -82,7 +85,8 @@
       "substitute_sku_ids": [
         "SKU-VIENESA-PAVO"
       ],
-      "image_slug": "vienesa-tradicional-san-jorge"
+      "image_slug": "vienesa-tradicional-san-jorge",
+      "image_url": "/products/vienesa-tradicional-san-jorge.webp"
     },
     {
       "sku_id": "SKU-VIENESA-PAVO",
@@ -101,7 +105,8 @@
       "substitute_sku_ids": [
         "SKU-VIENESA-5UN"
       ],
-      "image_slug": "vienesa-pavo-sopraval"
+      "image_slug": "vienesa-pavo-sopraval",
+      "image_url": "/products/vienesa-pavo-sopraval.webp"
     },
     {
       "sku_id": "SKU-PALTA-HASS",
@@ -120,7 +125,8 @@
       "substitute_sku_ids": [
         "SKU-TOMATE-GRANEL"
       ],
-      "image_slug": "palta-hass-malla"
+      "image_slug": "palta-hass-malla",
+      "image_url": "/products/palta-hass-malla.webp"
     },
     {
       "sku_id": "SKU-TOMATE-GRANEL",
@@ -139,7 +145,8 @@
       "substitute_sku_ids": [
         "SKU-PALTA-HASS"
       ],
-      "image_slug": "tomate-larga-vida"
+      "image_slug": "tomate-larga-vida",
+      "image_url": "/products/tomate-larga-vida.webp"
     },
     {
       "sku_id": "SKU-MAYO-KRAFT",
@@ -158,7 +165,8 @@
       "substitute_sku_ids": [
         "SKU-KETCHUP-JB"
       ],
-      "image_slug": "mayonesa-kraft-doypack"
+      "image_slug": "mayonesa-kraft-doypack",
+      "image_url": "/products/mayonesa-kraft-doypack.webp"
     },
     {
       "sku_id": "SKU-KETCHUP-JB",
@@ -177,7 +185,8 @@
       "substitute_sku_ids": [
         "SKU-MAYO-KRAFT"
       ],
-      "image_slug": "ketchup-jb-doypack"
+      "image_slug": "ketchup-jb-doypack",
+      "image_url": "/products/ketchup-jb-doypack.webp"
     },
     {
       "sku_id": "SKU-FIDEOS-CAROZZI",
@@ -196,7 +205,8 @@
       "substitute_sku_ids": [
         "SKU-PAN-MOLDE"
       ],
-      "image_slug": "spaghetti-carozzi-5"
+      "image_slug": "spaghetti-carozzi-5",
+      "image_url": "/products/spaghetti-carozzi-5.webp"
     },
     {
       "sku_id": "SKU-SALSA-POMAROLA",
@@ -215,7 +225,8 @@
       "substitute_sku_ids": [
         "SKU-KETCHUP-JB"
       ],
-      "image_slug": "salsa-pomarola-italiana"
+      "image_slug": "salsa-pomarola-italiana",
+      "image_url": "/products/salsa-pomarola-italiana.webp"
     },
     {
       "sku_id": "SKU-QUESO-RALLADO",
@@ -234,7 +245,8 @@
       "substitute_sku_ids": [
         "SKU-LECHE-COLUN"
       ],
-      "image_slug": "queso-rallado-colun"
+      "image_slug": "queso-rallado-colun",
+      "image_url": "/products/queso-rallado-colun.webp"
     },
     {
       "sku_id": "SKU-LECHE-COLUN",
@@ -253,7 +265,8 @@
       "substitute_sku_ids": [
         "SKU-LECHE-SOPROLE"
       ],
-      "image_slug": "leche-entera-colun"
+      "image_slug": "leche-entera-colun",
+      "image_url": "/products/leche-entera-colun.webp"
     },
     {
       "sku_id": "SKU-LECHE-SOPROLE",
@@ -272,7 +285,8 @@
       "substitute_sku_ids": [
         "SKU-LECHE-COLUN"
       ],
-      "image_slug": "leche-entera-soprole"
+      "image_slug": "leche-entera-soprole",
+      "image_url": "/products/leche-entera-soprole.webp"
     },
     {
       "sku_id": "SKU-BEBIDA-COLA",
@@ -291,7 +305,8 @@
       "substitute_sku_ids": [
         "SKU-LECHE-SOPROLE"
       ],
-      "image_slug": "coca-cola-retornable-2l"
+      "image_slug": "coca-cola-retornable-2l",
+      "image_url": "/products/coca-cola-retornable-2l.webp"
     },
     {
       "sku_id": "SKU-PISCO-MISTRAL",
@@ -310,7 +325,8 @@
       "substitute_sku_ids": [
         "SKU-BEBIDA-COLA"
       ],
-      "image_slug": "pisco-mistral-35"
+      "image_slug": "pisco-mistral-35",
+      "image_url": "/products/pisco-mistral-35.webp"
     }
   ],
   "causal_links": [

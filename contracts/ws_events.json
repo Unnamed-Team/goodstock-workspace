@@ -172,6 +172,17 @@
     },
     {
       "method": "GET",
+      "path": "/api/catalog",
+      "response_model": "CatalogContract"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/products/{sku_id}/image",
+      "request_model": "UpdateProductImageRequest",
+      "response_model": "ProductSpec"
+    },
+    {
+      "method": "GET",
       "path": "/api/inventory",
       "response_model": "SkuInventoryState[]"
     },
@@ -337,7 +348,8 @@
         { "name": "restock_seconds", "type": "int" },
         { "name": "hourly_velocity", "type": "float" },
         { "name": "substitute_sku_ids", "list_of": "str" },
-        { "name": "image_slug", "type": "str" }
+        { "name": "image_slug", "type": "str" },
+        { "name": "image_url", "type": "str", "has_default": true, "default": "" }
       ]
     },
     {

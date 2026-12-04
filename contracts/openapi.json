@@ -41,7 +41,7 @@
           "inventory"
         ],
         "summary": "list_catalog_products",
-        "description": "read_only; returns static ProductSpec catalog entries",
+        "description": "read_only; returns persisted ProductSpec catalog entries",
         "operationId": "list_products",
         "parameters": [
           {
@@ -77,6 +77,94 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/catalog": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "get_store_catalog",
+        "description": "read_only; returns store metadata, causal_links, and persisted products",
+        "operationId": "get_store_catalog",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogContract"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products/{sku_id}/image": {
+      "put": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "update_product_image",
+        "description": "mutates:sqlite+ram; updates persisted ProductSpec.image_url for sku_id",
+        "operationId": "update_product_image",
+        "parameters": [
+          {
+            "name": "sku_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "ref:ProductSpec.sku_id",
+              "title": "Sku Id"
+            },
+            "description": "ref:ProductSpec.sku_id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductImageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductSpec"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error_code:SKU_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "error_code:INVALID_STATE_TRANSITION|VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -1449,51 +1537,51 @@
         "description": "contract:CartLineItem"
       },
       "CatalogContract": {
-        "additionalProperties": false,
-        "description": "contract:CatalogContract",
         "properties": {
           "store_id": {
-            "description": "id:store_identifier",
+            "type": "string",
             "title": "Store Id",
-            "type": "string"
+            "description": "id:store_identifier"
           },
           "store_name": {
-            "description": "str:store_display_name",
+            "type": "string",
             "title": "Store Name",
-            "type": "string"
+            "description": "str:store_display_name"
           },
           "currency": {
-            "description": "iso4217:CLP",
+            "type": "string",
             "title": "Currency",
-            "type": "string"
+            "description": "iso4217:CLP"
           },
           "reconciliation_window_seconds": {
-            "description": "unit:seconds; removal_expiration_window",
+            "type": "integer",
             "title": "Reconciliation Window Seconds",
-            "type": "integer"
+            "description": "unit:seconds; removal_expiration_window"
           },
           "low_confidence_threshold": {
-            "description": "prob:[0.0,1.0]; vision_review_cutoff",
+            "type": "number",
             "title": "Low Confidence Threshold",
-            "type": "number"
+            "description": "prob:[0.0,1.0]; vision_review_cutoff"
           },
           "products": {
-            "description": "list:ProductSpec",
             "items": {
               "$ref": "#/components/schemas/ProductSpec"
             },
+            "type": "array",
             "title": "Products",
-            "type": "array"
+            "description": "list:ProductSpec"
           },
           "causal_links": {
-            "description": "list:CausalLink",
             "items": {
               "$ref": "#/components/schemas/CausalLink"
             },
+            "type": "array",
             "title": "Causal Links",
-            "type": "array"
+            "description": "list:CausalLink"
           }
         },
+        "additionalProperties": false,
+        "type": "object",
         "required": [
           "store_id",
           "store_name",
@@ -1504,33 +1592,33 @@
           "causal_links"
         ],
         "title": "CatalogContract",
-        "type": "object"
+        "description": "contract:CatalogContract"
       },
       "CausalLink": {
-        "additionalProperties": false,
-        "description": "contract:CausalLink",
         "properties": {
           "trigger_sku_id": {
-            "description": "ref:ProductSpec.sku_id; causal_trigger",
+            "type": "string",
             "title": "Trigger Sku Id",
-            "type": "string"
+            "description": "ref:ProductSpec.sku_id; causal_trigger"
           },
           "dependent_sku_id": {
-            "description": "ref:ProductSpec.sku_id; causal_dependent",
+            "type": "string",
             "title": "Dependent Sku Id",
-            "type": "string"
+            "description": "ref:ProductSpec.sku_id; causal_dependent"
           },
           "drop_probability": {
-            "description": "prob:[0.0,1.0]; conditional_basket_drop",
+            "type": "number",
             "title": "Drop Probability",
-            "type": "number"
+            "description": "prob:[0.0,1.0]; conditional_basket_drop"
           },
           "rationale": {
-            "description": "str:causal_rule_rationale",
+            "type": "string",
             "title": "Rationale",
-            "type": "string"
+            "description": "str:causal_rule_rationale"
           }
         },
+        "additionalProperties": false,
+        "type": "object",
         "required": [
           "trigger_sku_id",
           "dependent_sku_id",
@@ -1538,7 +1626,7 @@
           "rationale"
         ],
         "title": "CausalLink",
-        "type": "object"
+        "description": "contract:CausalLink"
       },
       "CheckoutLineResult": {
         "properties": {
@@ -1975,6 +2063,12 @@
             "type": "string",
             "title": "Image Slug",
             "description": "slug:asset_identifier"
+          },
+          "image_url": {
+            "type": "string",
+            "title": "Image Url",
+            "description": "uri:product_image_url",
+            "default": ""
           }
         },
         "additionalProperties": false,
@@ -2719,6 +2813,24 @@
         ],
         "title": "StoreSettings",
         "description": "schema:scenario_operational_settings"
+      },
+      "UpdateProductImageRequest": {
+        "properties": {
+          "image_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Image Url",
+            "description": "uri:product_image_url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "image_url"
+        ],
+        "title": "UpdateProductImageRequest",
+        "description": "schema:update_product_image_payload"
       },
       "UpdateSessionRequest": {
         "properties": {
