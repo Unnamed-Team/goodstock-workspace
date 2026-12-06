@@ -20,6 +20,8 @@ WORKDIR /app
 COPY --from=web-builder /usr/local/bin/node /usr/local/bin/node
 COPY --from=core-builder /app/core/.venv /app/core/.venv
 COPY core/src /app/core/src
+COPY core/alembic.ini /app/core/alembic.ini
+COPY core/alembic /app/core/alembic
 COPY contracts /app/contracts
 COPY --from=web-builder /build/web/.next/standalone /app/web
 COPY --from=web-builder /build/web/.next/static /app/web/.next/static
