@@ -3,7 +3,7 @@
   "info": {
     "title": "GoodStock API",
     "summary": "operational_inventory_and_causal_restock_api",
-    "description": "protocol=REST/JSON; ws_endpoint=/ws/{scenario_id}; ws_encoding=msgpack; extra_fields=forbid",
+    "description": "protocol=REST/JSON; session_header=X-GoodStock-Session; ws_endpoint=/ws/{scenario_id}?session_id={workspace_id}; ws_encoding=msgpack; extra_fields=forbid",
     "version": "1.0.0"
   },
   "servers": [
@@ -191,6 +191,24 @@
               "default": "sim_lider"
             },
             "description": "enum:ScenarioId; target_store_scenario"
+          },
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
           }
         ],
         "responses": {
@@ -250,6 +268,24 @@
               "default": "sim_lider"
             },
             "description": "enum:ScenarioId; target_store_scenario"
+          },
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
           }
         ],
         "responses": {
@@ -299,6 +335,24 @@
               "default": "sim_lider"
             },
             "description": "enum:ScenarioId; target_store_scenario"
+          },
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
           }
         ],
         "responses": {
@@ -358,6 +412,24 @@
               "default": "sim_lider"
             },
             "description": "enum:ScenarioId; target_store_scenario"
+          },
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
           }
         ],
         "responses": {
@@ -435,6 +507,24 @@
               "default": "sim_lider"
             },
             "description": "enum:ScenarioId; target_store_scenario"
+          },
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
           }
         ],
         "responses": {
@@ -494,6 +584,24 @@
               "default": "sim_lider"
             },
             "description": "enum:ScenarioId; target_store_scenario"
+          },
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
           }
         ],
         "responses": {
@@ -542,15 +650,35 @@
         "summary": "ingest_store_inventory_event",
         "description": "mutates:sqlite+ram; idempotent_on=event_id; side_effects=recompute_engine+ws_broadcast(INVENTORY_UPDATED)",
         "operationId": "ingest_store_event",
+        "parameters": [
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/StoreEventPayload"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -612,6 +740,24 @@
               "title": "Idempotency-Key"
             },
             "description": "idempotency:optional_client_order_key"
+          },
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
           }
         ],
         "requestBody": {
@@ -666,15 +812,35 @@
         "summary": "accept_checkout_rescue_substitute",
         "description": "mutates:reservations+rescued_metrics; idempotent_on=order_id+substitute_sku_id; side_effects=recompute_engine+ws_broadcast(INVENTORY_UPDATED)",
         "operationId": "accept_order_substitute",
+        "parameters": [
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AcceptSubstituteRequest"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -730,6 +896,24 @@
               "title": "Alert Id"
             },
             "description": "ref:ReconciliationAlert.alert_id"
+          },
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
           }
         ],
         "requestBody": {
@@ -806,6 +990,24 @@
               "title": "Sku Id"
             },
             "description": "ref:ProductSpec.sku_id"
+          },
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
           }
         ],
         "requestBody": {
@@ -872,6 +1074,24 @@
               "title": "Sku Id"
             },
             "description": "ref:ProductSpec.sku_id"
+          },
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
           }
         ],
         "requestBody": {
@@ -936,6 +1156,24 @@
               "description": "enum:ScenarioId; target_store_scenario"
             },
             "description": "enum:ScenarioId; target_store_scenario"
+          },
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
           }
         ],
         "responses": {
@@ -990,6 +1228,24 @@
               "description": "enum:ScenarioId; target_store_scenario"
             },
             "description": "enum:ScenarioId; target_store_scenario"
+          },
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
           }
         ],
         "responses": {
@@ -1045,6 +1301,24 @@
               "default": "sim_lider"
             },
             "description": "enum:ScenarioId; target_store_scenario"
+          },
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
           }
         ],
         "responses": {
@@ -1104,6 +1378,24 @@
               "default": "sim_lider"
             },
             "description": "enum:ScenarioId; target_store_scenario"
+          },
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
           }
         ],
         "responses": {
@@ -1146,6 +1438,26 @@
         "summary": "update_scenario_settings",
         "description": "mutates:sqlite+ram; persists reconciliation thresholds and sim flag",
         "operationId": "update_store_settings",
+        "parameters": [
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1198,6 +1510,26 @@
         "summary": "get_operator_session",
         "description": "read_only; returns persisted active operator name, role, and branch",
         "operationId": "get_operator_session",
+        "parameters": [
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -1205,6 +1537,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OperatorSession"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -1218,15 +1560,35 @@
         "summary": "update_operator_session",
         "description": "mutates:sqlite+ram; updates operator name, role, branch, and active flag",
         "operationId": "update_operator_session",
+        "parameters": [
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
+          }
+        ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/UpdateSessionRequest"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -1245,6 +1607,28 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/workspaces": {
+      "post": {
+        "tags": [
+          "session"
+        ],
+        "summary": "create_anonymous_workspace_session",
+        "description": "mutates:sqlite+ram; provisions an isolated anonymous simulation workspace",
+        "operationId": "create_workspace_session",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceSessionResponse"
                 }
               }
             }
@@ -3356,6 +3740,38 @@
         "title": "Vec3",
         "description": "contract:Vec3"
       },
+      "WorkspaceSessionResponse": {
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Workspace Id",
+            "description": "id:anonymous_workspace_id"
+          },
+          "created_at_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Created At Ms",
+            "description": "epoch_ms; workspace_created_timestamp"
+          },
+          "expires_at_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Expires At Ms",
+            "description": "epoch_ms; workspace_expiration_timestamp"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "workspace_id",
+          "created_at_ms",
+          "expires_at_ms"
+        ],
+        "title": "WorkspaceSessionResponse",
+        "description": "schema:anonymous_workspace_session"
+      },
       "WsEnvelope": {
         "additionalProperties": false,
         "description": "contract:WsEnvelope",
@@ -3538,7 +3954,7 @@
     },
     {
       "name": "session",
-      "description": "operator_session_and_role_context"
+      "description": "operator_session_and_anonymous_workspaces"
     }
   ]
 }

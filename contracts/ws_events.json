@@ -299,6 +299,11 @@
       "method": "GET",
       "path": "/api/carts",
       "response_model": "ActiveShopperCart[]"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces",
+      "response_model": "WorkspaceSessionResponse"
     }
   ],
   "models": [
