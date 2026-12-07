@@ -44,6 +44,7 @@ EXPECTED_ENUM_KEYS: Final[dict[str, list[str]]] = {
         "STATE_SNAPSHOT",
         "INVENTORY_UPDATED",
         "ALERT_UPDATED",
+        "CATALOG_UPDATED",
         "SCENARIO_RESET",
         "EVENT_ACK",
     ],

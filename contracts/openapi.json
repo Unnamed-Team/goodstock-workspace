@@ -41,7 +41,7 @@
           "inventory"
         ],
         "summary": "list_catalog_products",
-        "description": "read_only; returns persisted ProductSpec catalog entries",
+        "description": "read_only; returns persisted ProductSpec catalog entries for workspace",
         "operationId": "list_products",
         "parameters": [
           {
@@ -54,6 +54,24 @@
               "default": "sim_lider"
             },
             "description": "enum:ScenarioId; target_store_scenario"
+          },
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
           }
         ],
         "responses": {
@@ -82,6 +100,273 @@
             }
           }
         }
+      },
+      "post": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "create_catalog_product",
+        "description": "mutates:sqlite+ram; inserts workspace ProductSpec and initial inventory state; side_effects=rebuild_engines+ws_broadcast(CATALOG_UPDATED)",
+        "operationId": "create_product",
+        "parameters": [
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductMutationResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "error_code:FORBIDDEN_ROLE_ACTION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "error_code:DUPLICATE_SKU",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "error_code:INVALID_STATE_TRANSITION|VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/products/{sku_id}": {
+      "put": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "update_catalog_product",
+        "description": "mutates:sqlite+ram; updates workspace ProductSpec and adjusts inventory; side_effects=rebuild_engines+ws_broadcast(CATALOG_UPDATED)",
+        "operationId": "update_product",
+        "parameters": [
+          {
+            "name": "sku_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "ref:ProductSpec.sku_id",
+              "title": "Sku Id"
+            },
+            "description": "ref:ProductSpec.sku_id"
+          },
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductMutationResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "error_code:FORBIDDEN_ROLE_ACTION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error_code:SKU_NOT_FOUND|SCENARIO_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "error_code:INVALID_STATE_TRANSITION|VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "delete_catalog_product",
+        "description": "mutates:sqlite+ram; removes workspace ProductSpec and dependent rows; side_effects=cancels_worker+rebuild_engines+ws_broadcast(CATALOG_UPDATED)",
+        "operationId": "delete_product",
+        "parameters": [
+          {
+            "name": "sku_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "ref:ProductSpec.sku_id",
+              "title": "Sku Id"
+            },
+            "description": "ref:ProductSpec.sku_id"
+          },
+          {
+            "name": "scenario_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ScenarioId",
+              "description": "enum:ScenarioId; target_store_scenario",
+              "default": "sim_lider"
+            },
+            "description": "enum:ScenarioId; target_store_scenario"
+          },
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductDeleteResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "error_code:FORBIDDEN_ROLE_ACTION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error_code:SKU_NOT_FOUND|SCENARIO_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/catalog": {
@@ -90,8 +375,28 @@
           "inventory"
         ],
         "summary": "get_store_catalog",
-        "description": "read_only; returns store metadata, causal_links, and persisted products",
+        "description": "read_only; returns store metadata, causal_links, and workspace products",
         "operationId": "get_store_catalog",
+        "parameters": [
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -99,6 +404,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CatalogContract"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -126,6 +441,35 @@
               "title": "Sku Id"
             },
             "description": "ref:ProductSpec.sku_id"
+          },
+          {
+            "name": "scenario_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/ScenarioId",
+              "description": "enum:ScenarioId; target_store_scenario",
+              "default": "sim_lider"
+            },
+            "description": "enum:ScenarioId; target_store_scenario"
+          },
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
           }
         ],
         "requestBody": {
@@ -149,6 +493,16 @@
               }
             }
           },
+          "403": {
+            "description": "error_code:FORBIDDEN_ROLE_ACTION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "error_code:SKU_NOT_FOUND",
             "content": {
@@ -165,6 +519,152 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/media/products": {
+      "post": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "upload_workspace_product_image",
+        "description": "mutates:volume_media; stores validated WebP/PNG/JPEG scoped to workspace",
+        "operationId": "upload_product_image",
+        "parameters": [
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_product_image"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductImageUploadResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "error_code:FORBIDDEN_ROLE_ACTION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "error_code:INVALID_MEDIA_UPLOAD",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "error_code:INVALID_MEDIA_UPLOAD|VALIDATION_ERROR",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/media/products/{workspace_id}/{filename}": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "serve_workspace_product_image",
+        "description": "read_only; serves persisted uploaded product image with immutable cache",
+        "operationId": "get_product_media_file",
+        "parameters": [
+          {
+            "name": "workspace_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "title": "Workspace Id"
+            }
+          },
+          {
+            "name": "filename",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "title": "Filename"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "error_code:SKU_NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -937,6 +1437,16 @@
               }
             }
           },
+          "403": {
+            "description": "error_code:FORBIDDEN_ROLE_ACTION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "error_code:ALERT_NOT_FOUND|SCENARIO_NOT_FOUND|SKU_NOT_FOUND",
             "content": {
@@ -1031,6 +1541,16 @@
               }
             }
           },
+          "403": {
+            "description": "error_code:FORBIDDEN_ROLE_ACTION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "error_code:SCENARIO_NOT_FOUND|SKU_NOT_FOUND",
             "content": {
@@ -1115,6 +1635,16 @@
               }
             }
           },
+          "403": {
+            "description": "error_code:FORBIDDEN_ROLE_ACTION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "error_code:SCENARIO_NOT_FOUND|SKU_NOT_FOUND",
             "content": {
@@ -1187,6 +1717,16 @@
               }
             }
           },
+          "403": {
+            "description": "error_code:FORBIDDEN_ROLE_ACTION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "error_code:SCENARIO_NOT_FOUND",
             "content": {
@@ -1255,6 +1795,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RushSimulationResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "error_code:FORBIDDEN_ROLE_ACTION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -1475,6 +2025,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StoreSettings"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "error_code:FORBIDDEN_ROLE_ACTION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             }
@@ -2059,6 +2619,21 @@
         "title": "BayAnchor",
         "description": "contract:BayAnchor"
       },
+      "Body_upload_product_image": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "binary:product_image_file"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_product_image"
+      },
       "CameraAnchor": {
         "properties": {
           "camera_id": {
@@ -2327,6 +2902,182 @@
         ],
         "title": "CheckoutResponse",
         "description": "contract:CheckoutResponse"
+      },
+      "CreateProductRequest": {
+        "properties": {
+          "sku_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sku Id",
+            "description": "nullable; id:optional_custom_sku_identifier"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "description": "str:product_name"
+          },
+          "brand": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Brand",
+            "description": "str:product_brand"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Category",
+            "description": "str:taxonomy_category"
+          },
+          "price_clp": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 1.0,
+            "title": "Price Clp",
+            "description": "unit:CLP; unit_retail_price"
+          },
+          "unit_margin_clp": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Margin Clp",
+            "description": "nullable; unit:CLP; unit_gross_margin"
+          },
+          "shelf_capacity": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Shelf Capacity",
+            "description": "unit:units; max_visible_shelf_capacity"
+          },
+          "initial_stock": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 500.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Initial Stock",
+            "description": "nullable; unit:units; initial_shelf_stock"
+          },
+          "backroom_stock": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backroom Stock",
+            "description": "nullable; unit:units; initial_backroom_stock"
+          },
+          "bay_id": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Bay Id",
+            "description": "id:shelf_bay_identifier"
+          },
+          "aisle": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aisle",
+            "description": "nullable; loc:aisle_zone_label"
+          },
+          "aisle_distance_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 500.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aisle Distance M",
+            "description": "nullable; unit:meters; distance_from_backroom"
+          },
+          "restock_seconds": {
+            "type": "integer",
+            "maximum": 600.0,
+            "minimum": 5.0,
+            "title": "Restock Seconds",
+            "description": "unit:seconds; nominal_service_time",
+            "default": 40
+          },
+          "hourly_velocity": {
+            "type": "number",
+            "maximum": 500.0,
+            "minimum": 0.1,
+            "title": "Hourly Velocity",
+            "description": "unit:units/hour; demand_rate",
+            "default": 8.0
+          },
+          "substitute_sku_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Substitute Sku Ids",
+            "description": "list:ProductSpec.sku_id; fallback_substitutes"
+          },
+          "image_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "title": "Image Url",
+            "description": "uri:product_image_url",
+            "default": ""
+          },
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId",
+            "default": "sim_lider"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "brand",
+          "category",
+          "price_clp",
+          "shelf_capacity",
+          "bay_id"
+        ],
+        "title": "CreateProductRequest",
+        "description": "schema:create_catalog_product_payload"
       },
       "EventIngestResponse": {
         "properties": {
@@ -2599,6 +3350,31 @@
         "title": "MisplacedItem",
         "description": "contract:MisplacedItem"
       },
+      "OperatorAccessState": {
+        "type": "string",
+        "enum": [
+          "SUPERVISOR_ACTIVE",
+          "RESTOCKER_ACTIVE",
+          "SHIFT_PAUSED"
+        ]
+      },
+      "OperatorCapability": {
+        "type": "string",
+        "enum": [
+          "restock:dispatch",
+          "alerts:confirm_return",
+          "alerts:approve_adjustment",
+          "alerts:dismiss",
+          "catalog:create",
+          "catalog:update",
+          "catalog:delete",
+          "catalog:upload_media",
+          "settings:update",
+          "scenarios:simulate",
+          "scenarios:reset",
+          "session:edit_store"
+        ]
+      },
       "OperatorRole": {
         "type": "string",
         "enum": [
@@ -2636,6 +3412,18 @@
             "title": "Active",
             "description": "bool:session_active"
           },
+          "access_state": {
+            "$ref": "#/components/schemas/OperatorAccessState",
+            "description": "enum:OperatorAccessState"
+          },
+          "capabilities": {
+            "items": {
+              "$ref": "#/components/schemas/OperatorCapability"
+            },
+            "type": "array",
+            "title": "Capabilities",
+            "description": "list:OperatorCapability"
+          },
           "updated_at_ms": {
             "type": "integer",
             "minimum": 0.0,
@@ -2651,10 +3439,97 @@
           "role",
           "store_name",
           "active",
+          "access_state",
+          "capabilities",
           "updated_at_ms"
         ],
         "title": "OperatorSession",
         "description": "schema:operator_session_context"
+      },
+      "ProductDeleteResponse": {
+        "properties": {
+          "sku_id": {
+            "type": "string",
+            "title": "Sku Id",
+            "description": "id:catalog_sku_identifier"
+          },
+          "deleted": {
+            "type": "boolean",
+            "title": "Deleted",
+            "description": "bool:true_if_removed"
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Seq",
+            "description": "monotonic:scenario_sequence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sku_id",
+          "deleted",
+          "seq"
+        ],
+        "title": "ProductDeleteResponse",
+        "description": "schema:product_delete_result"
+      },
+      "ProductImageUploadResponse": {
+        "properties": {
+          "image_url": {
+            "type": "string",
+            "title": "Image Url",
+            "description": "uri:uploaded_product_image_url"
+          },
+          "content_type": {
+            "type": "string",
+            "title": "Content Type",
+            "description": "mime:verified_image_content_type"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Size Bytes",
+            "description": "unit:bytes; uploaded_file_size"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "image_url",
+          "content_type",
+          "size_bytes"
+        ],
+        "title": "ProductImageUploadResponse",
+        "description": "schema:product_image_upload_result"
+      },
+      "ProductMutationResponse": {
+        "properties": {
+          "product": {
+            "$ref": "#/components/schemas/ProductSpec",
+            "description": "ref:ProductSpec"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SkuInventoryState",
+            "description": "ref:SkuInventoryState"
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Seq",
+            "description": "monotonic:scenario_sequence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "product",
+          "state",
+          "seq"
+        ],
+        "title": "ProductMutationResponse",
+        "description": "schema:product_mutation_result"
       },
       "ProductSpec": {
         "properties": {
@@ -3589,6 +4464,169 @@
         "title": "UpdateProductImageRequest",
         "description": "schema:update_product_image_payload"
       },
+      "UpdateProductRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name",
+            "description": "str:product_name"
+          },
+          "brand": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Brand",
+            "description": "str:product_brand"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Category",
+            "description": "str:taxonomy_category"
+          },
+          "price_clp": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 1.0,
+            "title": "Price Clp",
+            "description": "unit:CLP; unit_retail_price"
+          },
+          "unit_margin_clp": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 10000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Margin Clp",
+            "description": "nullable; unit:CLP; unit_gross_margin"
+          },
+          "shelf_capacity": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Shelf Capacity",
+            "description": "unit:units; max_visible_shelf_capacity"
+          },
+          "bay_id": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Bay Id",
+            "description": "id:shelf_bay_identifier"
+          },
+          "aisle": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aisle",
+            "description": "nullable; loc:aisle_zone_label"
+          },
+          "aisle_distance_m": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 500.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aisle Distance M",
+            "description": "nullable; unit:meters; distance_from_backroom"
+          },
+          "restock_seconds": {
+            "type": "integer",
+            "maximum": 600.0,
+            "minimum": 5.0,
+            "title": "Restock Seconds",
+            "description": "unit:seconds; nominal_service_time",
+            "default": 40
+          },
+          "hourly_velocity": {
+            "type": "number",
+            "maximum": 500.0,
+            "minimum": 0.1,
+            "title": "Hourly Velocity",
+            "description": "unit:units/hour; demand_rate",
+            "default": 8.0
+          },
+          "substitute_sku_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Substitute Sku Ids",
+            "description": "list:ProductSpec.sku_id; fallback_substitutes"
+          },
+          "image_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "title": "Image Url",
+            "description": "uri:product_image_url",
+            "default": ""
+          },
+          "observed_shelf_stock": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 500.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Shelf Stock",
+            "description": "nullable; unit:units; target_observed_shelf_stock"
+          },
+          "backroom_stock": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Backroom Stock",
+            "description": "nullable; unit:units; target_backroom_stock"
+          },
+          "scenario_id": {
+            "$ref": "#/components/schemas/ScenarioId",
+            "description": "enum:ScenarioId",
+            "default": "sim_lider"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "brand",
+          "category",
+          "price_clp",
+          "shelf_capacity",
+          "bay_id"
+        ],
+        "title": "UpdateProductRequest",
+        "description": "schema:update_catalog_product_payload"
+      },
       "UpdateSessionRequest": {
         "properties": {
           "operator_name": {
@@ -3872,6 +4910,7 @@
           "STATE_SNAPSHOT",
           "INVENTORY_UPDATED",
           "ALERT_UPDATED",
+          "CATALOG_UPDATED",
           "SCENARIO_RESET",
           "EVENT_ACK"
         ],

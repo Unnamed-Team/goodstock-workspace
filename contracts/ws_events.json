@@ -53,6 +53,7 @@
     "STATE_SNAPSHOT",
     "INVENTORY_UPDATED",
     "ALERT_UPDATED",
+    "CATALOG_UPDATED",
     "SCENARIO_RESET",
     "EVENT_ACK"
   ],
@@ -182,6 +183,23 @@
       "response_model": "ProductSpec[]"
     },
     {
+      "method": "POST",
+      "path": "/api/products",
+      "request_model": "CreateProductRequest",
+      "response_model": "ProductMutationResponse"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/products/{sku_id}",
+      "request_model": "UpdateProductRequest",
+      "response_model": "ProductMutationResponse"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/products/{sku_id}",
+      "response_model": "ProductDeleteResponse"
+    },
+    {
       "method": "GET",
       "path": "/api/catalog",
       "response_model": "CatalogContract"
@@ -191,6 +209,16 @@
       "path": "/api/products/{sku_id}/image",
       "request_model": "UpdateProductImageRequest",
       "response_model": "ProductSpec"
+    },
+    {
+      "method": "POST",
+      "path": "/api/media/products",
+      "response_model": "ProductImageUploadResponse"
+    },
+    {
+      "method": "GET",
+      "path": "/api/media/products/{workspace_id}/{filename}",
+      "response_model": "binary"
     },
     {
       "method": "GET",
