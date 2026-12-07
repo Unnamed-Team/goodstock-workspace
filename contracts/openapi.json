@@ -2174,6 +2174,250 @@
         }
       }
     },
+    "/api/mcp/config": {
+      "get": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "get_workspace_mcp_config",
+        "description": "read_only; returns active MCP toggles, tool summary, and redacted token metadata",
+        "operationId": "get_mcp_config",
+        "parameters": [
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpConfigResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "update_workspace_mcp_config",
+        "description": "mutates:sqlite; persists workspace MCP enabled toggle and module access levels",
+        "operationId": "update_mcp_config",
+        "parameters": [
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMcpConfigRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpConfigResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "error_code:FORBIDDEN_ROLE_ACTION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp/token": {
+      "post": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "generate_or_rotate_mcp_token",
+        "description": "mutates:sqlite; creates or replaces the single active MCP Bearer token for workspace",
+        "operationId": "rotate_mcp_token",
+        "parameters": [
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpTokenRotatedResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "error_code:FORBIDDEN_ROLE_ACTION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "mcp"
+        ],
+        "summary": "revoke_workspace_mcp_token",
+        "description": "mutates:sqlite; revokes active MCP token without altering module permissions",
+        "operationId": "revoke_mcp_token",
+        "parameters": [
+          {
+            "name": "X-GoodStock-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "id:optional_anonymous_workspace_session",
+              "title": "X-Goodstock-Session"
+            },
+            "description": "id:optional_anonymous_workspace_session"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpConfigResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "error_code:FORBIDDEN_ROLE_ACTION",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/workspaces": {
       "post": {
         "tags": [
@@ -3206,6 +3450,238 @@
           "DISMISS"
         ]
       },
+      "McpAccessLevel": {
+        "type": "string",
+        "enum": [
+          "off",
+          "read",
+          "read_write"
+        ]
+      },
+      "McpConfigResponse": {
+        "properties": {
+          "workspace_id": {
+            "type": "string",
+            "title": "Workspace Id",
+            "description": "id:workspace_identifier"
+          },
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "description": "bool:mcp_server_enabled_for_workspace"
+          },
+          "has_token": {
+            "type": "boolean",
+            "title": "Has Token",
+            "description": "bool:true_when_active_token_exists"
+          },
+          "token_prefix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token Prefix",
+            "description": "nullable; str:redacted_token_prefix"
+          },
+          "token_created_at_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token Created At Ms",
+            "description": "nullable; epoch_ms; token_creation_timestamp"
+          },
+          "last_used_at_ms": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At Ms",
+            "description": "nullable; epoch_ms; last_authenticated_mcp_call"
+          },
+          "total_calls": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Calls",
+            "description": "count:total_mcp_requests"
+          },
+          "permissions": {
+            "$ref": "#/components/schemas/McpPermissions",
+            "description": "ref:McpPermissions"
+          },
+          "active_tools": {
+            "items": {
+              "$ref": "#/components/schemas/McpToolSummary"
+            },
+            "type": "array",
+            "title": "Active Tools",
+            "description": "list:McpToolSummary"
+          },
+          "updated_at_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Updated At Ms",
+            "description": "epoch_ms; last_mcp_config_update"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "workspace_id",
+          "enabled",
+          "has_token",
+          "total_calls",
+          "permissions",
+          "active_tools",
+          "updated_at_ms"
+        ],
+        "title": "McpConfigResponse",
+        "description": "schema:mcp_workspace_configuration"
+      },
+      "McpModuleId": {
+        "type": "string",
+        "enum": [
+          "catalog",
+          "inventory",
+          "restock",
+          "alerts",
+          "metrics",
+          "store_layout",
+          "settings"
+        ]
+      },
+      "McpPermissions": {
+        "properties": {
+          "catalog": {
+            "$ref": "#/components/schemas/McpAccessLevel",
+            "description": "enum:McpAccessLevel; catalog_read_and_write",
+            "default": "read_write"
+          },
+          "allow_catalog_delete": {
+            "type": "boolean",
+            "title": "Allow Catalog Delete",
+            "description": "bool:allow_catalog_delete_via_mcp",
+            "default": false
+          },
+          "inventory": {
+            "$ref": "#/components/schemas/McpAccessLevel",
+            "description": "enum:McpAccessLevel; inventory_read_and_stock_adjust",
+            "default": "read"
+          },
+          "restock": {
+            "$ref": "#/components/schemas/McpAccessLevel",
+            "description": "enum:McpAccessLevel; restock_queue_and_dispatch",
+            "default": "read"
+          },
+          "alerts": {
+            "$ref": "#/components/schemas/McpAccessLevel",
+            "description": "enum:McpAccessLevel; alerts_read_and_resolution",
+            "default": "read"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/McpReadOnlyLevel",
+            "description": "enum:McpReadOnlyLevel; store_metrics_and_history",
+            "default": "read"
+          },
+          "store_layout": {
+            "$ref": "#/components/schemas/McpReadOnlyLevel",
+            "description": "enum:McpReadOnlyLevel; store_aisles_bays_cameras",
+            "default": "read"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/McpAccessLevel",
+            "description": "enum:McpAccessLevel; store_operational_settings",
+            "default": "off"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "McpPermissions",
+        "description": "schema:mcp_workspace_permissions"
+      },
+      "McpReadOnlyLevel": {
+        "type": "string",
+        "enum": [
+          "off",
+          "read"
+        ]
+      },
+      "McpTokenRotatedResponse": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 16,
+            "title": "Token",
+            "description": "secret:one_time_plaintext_mcp_bearer_token"
+          },
+          "config": {
+            "$ref": "#/components/schemas/McpConfigResponse",
+            "description": "ref:McpConfigResponse"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token",
+          "config"
+        ],
+        "title": "McpTokenRotatedResponse",
+        "description": "schema:mcp_token_rotation_result"
+      },
+      "McpToolMode": {
+        "type": "string",
+        "enum": [
+          "read",
+          "write",
+          "delete"
+        ]
+      },
+      "McpToolSummary": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "id:mcp_tool_name"
+          },
+          "module": {
+            "$ref": "#/components/schemas/McpModuleId",
+            "description": "enum:McpModuleId"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/McpToolMode",
+            "description": "enum:McpToolMode"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "text:mcp_tool_description"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "module",
+          "mode",
+          "description"
+        ],
+        "title": "McpToolSummary",
+        "description": "schema:mcp_tool_summary"
+      },
       "MetricsHistoryPoint": {
         "properties": {
           "scenario_id": {
@@ -3372,7 +3848,8 @@
           "settings:update",
           "scenarios:simulate",
           "scenarios:reset",
-          "session:edit_store"
+          "session:edit_store",
+          "mcp:manage"
         ]
       },
       "OperatorRole": {
@@ -4446,6 +4923,27 @@
         "title": "StoreSettings",
         "description": "schema:scenario_operational_settings"
       },
+      "UpdateMcpConfigRequest": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled",
+            "description": "bool:mcp_server_enabled_for_workspace"
+          },
+          "permissions": {
+            "$ref": "#/components/schemas/McpPermissions",
+            "description": "ref:McpPermissions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enabled",
+          "permissions"
+        ],
+        "title": "UpdateMcpConfigRequest",
+        "description": "schema:update_mcp_config_payload"
+      },
       "UpdateProductImageRequest": {
         "properties": {
           "image_url": {
@@ -4994,6 +5492,10 @@
     {
       "name": "session",
       "description": "operator_session_and_anonymous_workspaces"
+    },
+    {
+      "name": "mcp",
+      "description": "mcp_server_tokens_and_module_permissions"
     }
   ]
 }

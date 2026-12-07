@@ -320,6 +320,27 @@
     },
     {
       "method": "GET",
+      "path": "/api/mcp/config",
+      "response_model": "McpConfigResponse"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/mcp/config",
+      "request_model": "UpdateMcpConfigRequest",
+      "response_model": "McpConfigResponse"
+    },
+    {
+      "method": "POST",
+      "path": "/api/mcp/token",
+      "response_model": "McpTokenRotatedResponse"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/mcp/token",
+      "response_model": "McpConfigResponse"
+    },
+    {
+      "method": "GET",
       "path": "/api/misplaced",
       "response_model": "MisplacedItem[]"
     },
